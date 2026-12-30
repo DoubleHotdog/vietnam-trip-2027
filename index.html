@@ -28,6 +28,10 @@
       --c-hotel: #B06B1A;
       --c-train: #27568B;
       --c-ticket: #B24C37;
+      --c-idea: #7C3AED;
+      --idea-bg: #F3EEFF;
+      --idea-border: #D6C4FA;
+      --idea-ink: #5B21B6;
       --p1: #1F5B4C;
       --p2: #B24C37;
       --p3: #B57515;
@@ -86,6 +90,8 @@
     }
     .pill-success { background: var(--success-bg); border-color: #C7E6D5; color: var(--success); }
     .pill-warn { background: var(--warning-bg); border-color: #F2D7B1; color: var(--warning); }
+    .pill-idea { background: var(--idea-bg); border-color: var(--idea-border); color: var(--idea-ink); font-weight: 600; }
+    .pill-err  { background: #FDF2F2; border-color: #F1C5C2; color: var(--error); font-weight: 600; }
 
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .btn {
@@ -178,7 +184,8 @@
     .cal-chip-hotel  { border-left-color: var(--c-hotel);  background: #FBF4E9; }
     .cal-chip-train  { border-left-color: var(--c-train);  background: #EDF3FA; }
     .cal-chip-ticket { border-left-color: var(--c-ticket); background: #FAEEEB; }
-    .cal-chip-gap    { border-left-color: var(--warning);  background: var(--warning-bg); color: var(--warning); }
+    .cal-chip-idea   { border: 1px dashed var(--idea-border); border-left: 3px solid var(--c-idea); background: var(--idea-bg); color: var(--idea-ink); }
+    .cal-chip-gap    { border: 1px dashed #F1C5C2; border-left: 3px solid var(--error); background: #FDF2F2; color: var(--error); font-weight: 600; }
 
     .detail-event {
       background: var(--bg); border: 1px solid var(--border); border-left-width: 4px;
@@ -188,6 +195,30 @@
     .de-hotel  { border-left-color: var(--c-hotel); }
     .de-train  { border-left-color: var(--c-train); }
     .de-ticket { border-left-color: var(--c-ticket); }
+    .de-idea   { border-color: var(--idea-border); border-left-color: var(--c-idea); background: var(--idea-bg); }
+    .card-idea { border-color: var(--idea-border); border-left: 4px solid var(--c-idea); background: var(--idea-bg); }
+    .cal-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 11.5px; color: var(--ink-muted); padding: 0 0 10px; }
+    .cal-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .cal-legend-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+    .bp-dropzone {
+      border: 1.5px dashed var(--border-strong); border-radius: var(--radius-md); background: var(--bg);
+      padding: 14px 16px; text-align: center; cursor: pointer; transition: border-color 140ms ease, background 140ms ease;
+    }
+    .bp-dropzone:hover, .bp-dropzone.dragover { border-color: var(--primary); background: #EDF5F2; }
+    .bp-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; border: 1px solid #C7E6D5; background: var(--success-bg);
+      color: var(--success); cursor: pointer; font-family: inherit;
+    }
+    .bp-pill:hover { filter: brightness(0.96); }
+    .bp-card {
+      background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: var(--radius-md); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .bp-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .bp-stat { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; text-align: center; }
+    .bp-stat-lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+    .bp-stat-val { font-size: 14px; font-weight: 700; margin-top: 2px; }
 
     .seg-bar { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; }
     .seg-btn { font-family: inherit; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 6px; border: none; background: transparent; color: var(--ink-muted); cursor: pointer; }
@@ -389,6 +420,47 @@
     </div>
   </div>
 
+  <!-- Boarding Pass Full-Screen Viewer Modal -->
+  <div id="bpModal" class="modal-backdrop hidden no-print">
+    <div class="modal" style="max-width:640px;max-height:92vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+        <div style="min-width:0;">
+          <div id="bpModalEyebrow" class="eyebrow">Boarding Pass</div>
+          <h2 id="bpModalTitle" style="margin:2px 0 0;font-size:17px;"></h2>
+          <div id="bpModalPerson" class="muted" style="margin-top:3px;display:flex;align-items:center;gap:6px;"></div>
+        </div>
+        <button id="closeBpModal" class="btn btn-ghost" aria-label="Close">✕</button>
+      </div>
+      <div class="bp-stat-grid">
+        <div class="bp-stat"><div class="bp-stat-lbl">Seat</div><div id="bpStatSeat" class="bp-stat-val mono">—</div></div>
+        <div class="bp-stat"><div class="bp-stat-lbl">Gate</div><div id="bpStatGate" class="bp-stat-val mono">—</div></div>
+        <div class="bp-stat"><div class="bp-stat-lbl">Zone / Grp</div><div id="bpStatGroup" class="bp-stat-val mono">—</div></div>
+        <div class="bp-stat"><div class="bp-stat-lbl">Boarding</div><div id="bpStatTime" class="bp-stat-val tabular">—</div></div>
+      </div>
+      <div id="bpPreviewBody" style="background:#FFFFFF;border:1px solid var(--border);border-radius:12px;padding:12px;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;"></div>
+      <form id="bpEditForm" class="hidden" style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;">
+        <div class="form-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr));">
+          <label><span class="muted">Seat</span><input name="seat" type="text" placeholder="e.g. 18A" /></label>
+          <label><span class="muted">Gate</span><input name="gate" type="text" placeholder="e.g. C32" /></label>
+          <label><span class="muted">Zone / Group</span><input name="group" type="text" placeholder="e.g. Zone 2" /></label>
+          <label><span class="muted">Boarding Time</span><input name="boardingTime" type="text" placeholder="e.g. 10:25 AM" /></label>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+          <button type="button" id="bpEditCancel" class="btn btn-ghost btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Details</button>
+        </div>
+      </form>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--border);">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button id="bpEditToggle" class="btn btn-sm">Edit Details</button>
+          <a id="bpDownloadLink" class="btn btn-sm hidden" download>Download File</a>
+          <button id="bpDeleteBtn" class="btn btn-sm btn-danger">Delete Pass</button>
+        </div>
+        <button id="doneBpModal" class="btn btn-primary btn-sm">Done</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden no-print"></div>
 
   <script>
@@ -450,6 +522,7 @@
         { id: "t5", done: false, priority: "Medium", text: "Check passport validity (valid past Oct 14, 2027) for Namgiao, Carly, Minh & Paula." },
         { id: "t6", done: false, priority: "Medium", text: "Confirm travel medical insurance for all 4 travellers." }
       ],
+      boardingPasses: [],
       packing: [
         { id: "p1", cat: "Documents & Tech", item: "4× Passports (valid past Oct 2027)", packed: false },
         { id: "p2", cat: "Documents & Tech", item: "4× Printed Vietnam e-Visas (incl. Minh)", packed: false },
@@ -474,6 +547,7 @@
     const STORAGE_KEY = "vietnam_trip_2027_family_v3";
     let state = null, activeTab = "calendar", selectedDate = "2027-03-23", calFilter = "all", calViewMode = "grid";
     let enabledPeople = new Set(), overlapOnly = false, packingFilter = "All", isViewingShared = false;
+    let activeBpId = null, bpPendingTarget = null;
 
     const clone = o => JSON.parse(JSON.stringify(o));
     const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
@@ -534,12 +608,15 @@
       state.tickets.forEach(tk => {
         if (tk.date !== iso || !normalizePeople(tk.people).includes(personId)) return;
         const icon = tk.type === "flight" ? "✈" : tk.type === "train" ? "🚆" : tk.type === "transfer" ? "🚐" : "🎟";
-        transit.push({ icon, label: tk.title });
+        transit.push({ icon, label: tk.title, status: tk.status || "Planned" });
       });
-      const hotel = state.hotels.find(h => h.checkIn && h.checkOut && iso >= h.checkIn && iso < h.checkOut && normalizePeople(h.people).includes(personId));
+      const isBookedH = h => h.status === "Booked" || h.status === "Confirmed";
+      const personHotels = state.hotels.filter(h => h.checkIn && h.checkOut && iso >= h.checkIn && iso < h.checkOut && normalizePeople(h.people).includes(personId));
+      const hotel = personHotels.find(isBookedH) || personHotels[0] || null;
+      const hasBookedHotel = personHotels.some(isBookedH);
       const locKey = hotel ? (hotel.city || hotel.name).trim().toLowerCase() : transit.length ? ("t:" + transit.map(x => x.label).join("|")).toLowerCase() : "";
       const locDisplay = hotel ? (hotel.city || hotel.name) : transit.length ? `${transit[0].icon} ${transit[0].label}` : "Unassigned";
-      return { transit, hotel, locKey, locDisplay };
+      return { transit, hotel, hasBookedHotel, locKey, locDisplay };
     }
 
     function getDayOverlapStatus(iso) {
@@ -575,17 +652,25 @@
         const icon = tk.type === "flight" ? "✈" : tk.type === "train" ? "🚆" : tk.type === "transfer" ? "🚐" : "🎟";
         events.push({ kind, ticketId: tk.id, icon, people: ppl, chip: tk.title, title: tk.title, time: tk.time || "TBD", subtitle: `${tk.operator||""}${tk.seatInfo?" · "+tk.seatInfo:""}`.replace(/^ · /,""), ref: tk.ref || "", status: tk.status || "Planned", note: tk.notes || "" });
       });
-      let hasHotelNight = false;
       state.hotels.forEach(h => {
         const ppl = normalizePeople(h.people); if (!h.checkIn || !h.checkOut || !matchesActivePeople(ppl)) return;
         if (iso >= h.checkIn && iso < h.checkOut) {
-          hasHotelNight = true; const isIn = iso === h.checkIn;
+          const isIn = iso === h.checkIn;
           events.push({ kind: "hotel", hotelId: h.id, icon: "🏨", people: ppl, chip: `${isIn?"In: ":""}${h.city||h.name}`, title: `${isIn?"Check-in · ":"Stay · "}${h.name}`, time: `${h.checkIn} → ${h.checkOut} (${nightsBetween(h.checkIn,h.checkOut)}n)`, subtitle: `${h.city}${h.rooms?" · "+h.rooms:""}`, ref: h.confirmation||"", status: h.status, note: h.notes||"" });
         } else if (iso === h.checkOut) {
           events.push({ kind: "hotel", hotelId: h.id, icon: "🧳", people: ppl, chip: `Out: ${h.city||h.name}`, title: `Check-out · ${h.name}`, time: "Morning check-out", subtitle: h.city, ref: h.confirmation||"", status: h.status, note: "" });
         }
       });
-      return { events, hasHotelNight };
+      const isBookedHotel = h => h.status === "Booked" || h.status === "Confirmed";
+      const actIds = Array.from(enabledPeople);
+      const peopleWithoutBookedHotel = actIds.filter(pid =>
+        !state.hotels.some(h => isBookedHotel(h) && h.checkIn && h.checkOut && iso >= h.checkIn && iso < h.checkOut && normalizePeople(h.people).includes(pid))
+      );
+      const hasBookedHotel = actIds.length > 0 && peopleWithoutBookedHotel.length === 0;
+      const noHotelLabel = peopleWithoutBookedHotel.length === actIds.length
+        ? "No hotel"
+        : `No hotel (${peopleWithoutBookedHotel.map(id => state.travelers.find(t => t.id === id)?.short || id).join(", ")})`;
+      return { events, hasBookedHotel, peopleWithoutBookedHotel, noHotelLabel };
     }
 
     function peopleCheckboxGroupHtml(name = "people") {
@@ -610,9 +695,184 @@
       return JSON.parse(new TextDecoder().decode(bytes));
     }
     function hydrateState(loaded) {
-      state = loaded; if (!state.tickets) state.tickets = [];
+      state = loaded;
+      if (!state.tickets) state.tickets = [];
+      if (!Array.isArray(state.boardingPasses)) state.boardingPasses = [];
       state.travelers.forEach((t, i) => { if (t.colorIdx === undefined) t.colorIdx = i; if (!t.short) t.short = t.name.split(" ")[0]; });
       enabledPeople = new Set(allPersonIds());
+    }
+
+    // Private on-device Boarding Pass storage (IndexedDB + memory fallback)
+    const BP_DB_NAME = "vietnam_trip_2027_passes_v1";
+    const BP_STORE = "files";
+    const memoryPassFiles = new Map();
+
+    function openBpDb() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === "undefined") { reject(new Error("no-idb")); return; }
+        const req = indexedDB.open(BP_DB_NAME, 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(BP_STORE)) req.result.createObjectStore(BP_STORE, { keyPath: "id" }); };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function savePassFile(id, dataUrl) {
+      memoryPassFiles.set(id, dataUrl);
+      try {
+        const db = await openBpDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(BP_STORE, "readwrite");
+          tx.objectStore(BP_STORE).put({ id, dataUrl });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {}
+    }
+    async function loadPassFile(id) {
+      if (memoryPassFiles.has(id)) return memoryPassFiles.get(id);
+      try {
+        const db = await openBpDb();
+        const rec = await new Promise((resolve, reject) => {
+          const tx = db.transaction(BP_STORE, "readonly");
+          const req = tx.objectStore(BP_STORE).get(id);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        if (rec && rec.dataUrl) { memoryPassFiles.set(id, rec.dataUrl); return rec.dataUrl; }
+      } catch (e) {}
+      return null;
+    }
+    async function deletePassFile(id) {
+      memoryPassFiles.delete(id);
+      try {
+        const db = await openBpDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(BP_STORE, "readwrite");
+          tx.objectStore(BP_STORE).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {}
+    }
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(r.error);
+        r.readAsDataURL(file);
+      });
+    }
+    function autoMatchPassTarget(fileName, defaultTarget = null) {
+      const lower = String(fileName || "").toLowerCase();
+      let target = defaultTarget;
+      if (!target) {
+        const legPatterns = [
+          ["f1", /ac[\s_-]*295|ywg[\s_-]*yvr/],
+          ["f2", /ac[\s_-]*0*3(?!\d)|yvr[\s_-]*nrt/],
+          ["f3", /ac[\s_-]*6283|nh[\s_-]*833|nrt[\s_-]*sgn/],
+          ["f4", /ac[\s_-]*6282|sgn[\s_-]*nrt/],
+          ["f5", /ac[\s_-]*0*4(?!\d)|nrt[\s_-]*yvr/],
+          ["f6", /ac[\s_-]*294|yvr[\s_-]*ywg/]
+        ];
+        for (const [id, re] of legPatterns) {
+          if (re.test(lower) && state.flights.some(f => f.id === id)) { target = { targetType: "flight", targetId: id }; break; }
+        }
+      }
+      if (!target) {
+        for (const tk of state.tickets) {
+          if (tk.ref && tk.ref.length >= 3 && lower.includes(tk.ref.toLowerCase())) { target = { targetType: "ticket", targetId: tk.id }; break; }
+          const kws = `${tk.city || ""} ${tk.operator || ""} ${tk.title || ""}`.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !["the","and","for","from","with","edit","editable","idea","flight","domestic"].includes(w));
+          if (kws.some(w => lower.includes(w))) { target = { targetType: "ticket", targetId: tk.id }; break; }
+        }
+      }
+      if (!target) target = { targetType: "flight", targetId: state.flights[0]?.id || "f1" };
+      let personId = null;
+      for (const t of state.travelers) {
+        const s = (t.short || "").toLowerCase(), n = (t.name || "").toLowerCase();
+        if ((s && lower.includes(s)) || (n && lower.includes(n))) { personId = t.id; break; }
+      }
+      if (!personId) personId = Array.from(enabledPeople)[0] || state.travelers[0]?.id || "";
+      const seatMatch = String(fileName || "").match(/seat[\s_-]*(\d{1,2}[a-k])/i);
+      const seat = seatMatch ? seatMatch[1].toUpperCase() : "";
+      return { ...target, personId, seat };
+    }
+    function getPassTargetLabel(bp) {
+      if (bp.targetType === "flight") {
+        const f = state.flights.find(x => x.id === bp.targetId);
+        return f ? `${f.flightNumberFamily} · ${f.depCode} → ${f.arrCode}` : "Flight Leg";
+      }
+      const tk = state.tickets.find(x => x.id === bp.targetId);
+      return tk ? tk.title : "Ticket";
+    }
+    async function ingestPassFiles(fileList, presetTarget = null, presetPersonId = null) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      let count = 0;
+      for (const file of files) {
+        const dataUrl = await readFileAsDataUrl(file);
+        const match = autoMatchPassTarget(file.name, presetTarget);
+        const bp = {
+          id: "bp-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          targetType: match.targetType,
+          targetId: match.targetId,
+          personId: presetPersonId || match.personId,
+          seat: match.seat,
+          gate: "",
+          group: "",
+          boardingTime: "",
+          fileName: file.name,
+          mimeType: file.type || "application/octet-stream",
+          hasFile: true,
+          addedAt: new Date().toLocaleDateString("en-CA", { month: "short", day: "numeric" })
+        };
+        await savePassFile(bp.id, dataUrl);
+        state.boardingPasses.push(bp);
+        count++;
+      }
+      saveState(); render();
+      showToast(`Attached ${count} boarding pass${count === 1 ? "" : "es"} — auto-matched!`);
+    }
+    async function openBpModal(id) {
+      const bp = state.boardingPasses.find(x => x.id === id);
+      if (!bp) return;
+      activeBpId = id;
+      const t = state.travelers.find(x => x.id === bp.personId);
+      document.getElementById("bpModalEyebrow").textContent = bp.targetType === "flight" ? "Flight Boarding Pass" : "Ticket / QR Pass";
+      document.getElementById("bpModalTitle").textContent = getPassTargetLabel(bp);
+      document.getElementById("bpModalPerson").innerHTML = t
+        ? `<span class="pdot" style="background:${personColor(t)};width:8px;height:8px;"></span><span>${esc(t.name)}${bp.fileName ? " · " + esc(bp.fileName) : ""}</span>`
+        : esc(bp.fileName || "Pass details");
+      document.getElementById("bpStatSeat").textContent = bp.seat || "—";
+      document.getElementById("bpStatGate").textContent = bp.gate || "—";
+      document.getElementById("bpStatGroup").textContent = bp.group || "—";
+      document.getElementById("bpStatTime").textContent = bp.boardingTime || "—";
+      const ef = document.getElementById("bpEditForm");
+      ef.classList.add("hidden");
+      ef.seat.value = bp.seat || ""; ef.gate.value = bp.gate || ""; ef.group.value = bp.group || ""; ef.boardingTime.value = bp.boardingTime || "";
+      const dl = document.getElementById("bpDownloadLink");
+      const preview = document.getElementById("bpPreviewBody");
+      dl.classList.add("hidden");
+      preview.innerHTML = `<div class="muted">Loading pass preview...</div>`;
+      document.getElementById("bpModal").classList.remove("hidden");
+      if (bp.hasFile) {
+        const dataUrl = await loadPassFile(bp.id);
+        if (dataUrl) {
+          dl.href = dataUrl; dl.download = bp.fileName || `${bp.id}`; dl.classList.remove("hidden");
+          const isImg = (bp.mimeType || "").startsWith("image/") || dataUrl.startsWith("data:image/");
+          const isPdf = (bp.mimeType || "").includes("pdf") || dataUrl.startsWith("data:application/pdf");
+          if (isImg) {
+            preview.innerHTML = `<img src="${dataUrl}" alt="${esc(bp.fileName || "Boarding pass")}" style="max-width:100%;max-height:55vh;object-fit:contain;display:block;margin:0 auto;border-radius:6px;" />`;
+          } else if (isPdf) {
+            preview.innerHTML = `<iframe src="${dataUrl}" title="${esc(bp.fileName || "Boarding pass PDF")}" style="width:100%;height:55vh;border:none;border-radius:8px;"></iframe><a href="${dataUrl}" download="${esc(bp.fileName || "boarding-pass.pdf")}" class="btn btn-sm">Download PDF</a>`;
+          } else {
+            preview.innerHTML = `<div style="text-align:center;padding:18px;display:flex;flex-direction:column;gap:8px;align-items:center;"><strong style="font-size:14px;">🎫 ${esc(bp.fileName || "Wallet Pass")}</strong><div class="muted">Saved privately on this device. Tap below to open in Apple Wallet / Google Wallet or download.</div><a href="${dataUrl}" download="${esc(bp.fileName || "pass.pkpass")}" class="btn btn-primary btn-sm">Open / Download Pass</a></div>`;
+          }
+        } else {
+          preview.innerHTML = `<div style="text-align:center;padding:14px;" class="muted">Pass file is stored on the original device that uploaded it. Use <strong>Export Passes</strong> there to move it here.</div>`;
+        }
+      } else {
+        preview.innerHTML = `<div style="text-align:center;padding:14px;" class="muted">Metadata-only pass entry (no barcode image/PDF attached yet). Attach a screenshot or PDF via <strong>+ Pass</strong> to view it here.</div>`;
+      }
     }
     async function loadInitialState() {
       if (location.hash && location.hash.startsWith("#trip=")) {
@@ -679,16 +939,18 @@
     function renderCalendar(el) {
       const days = getCalendarDays();
       const sel = days.find(d => d.iso === selectedDate) || days[2];
+      const isIdea = ev => ev.status === "Idea";
+      const matchesCalFilter = e => calFilter === "all" ? true : calFilter === "idea" ? isIdea(e) : e.kind === calFilter;
       const selData = getEventsForDate(sel.iso);
-      const selFiltered = calFilter === "all" ? selData.events : selData.events.filter(e => e.kind === calFilter);
+      const selFiltered = selData.events.filter(matchesCalFilter);
       const selOv = getDayOverlapStatus(sel.iso);
       const actTrav = state.travelers.filter(t => enabledPeople.has(t.id));
 
       const renderCell = d => {
-        const { events, hasHotelNight } = getEventsForDate(d.iso);
-        const filtered = calFilter === "all" ? events : events.filter(e => e.kind === calFilter);
+        const { events, hasBookedHotel, noHotelLabel } = getEventsForDate(d.iso);
+        const filtered = events.filter(matchesCalFilter);
         const ov = getDayOverlapStatus(d.iso);
-        const showGap = d.needsHotelNight && !hasHotelNight && (calFilter === "all" || calFilter === "hotel");
+        const showGap = d.needsHotelNight && !hasBookedHotel && (calFilter === "all" || calFilter === "hotel");
         return `<button type="button" data-cd="${d.iso}" class="cal-cell ${d.iso===sel.iso?"selected":""} ${d.inTrip?"":"outside"}">
           <div class="cal-top">
             <span class="tabular" style="${d.iso===sel.iso?"color:var(--primary)":""}">${d.dayNum===1||d.iso==="2027-03-21"||d.iso==="2027-03-23"?`${d.monthShort} ${d.dayNum}`:d.dayNum}</span>
@@ -699,10 +961,10 @@
             ${filtered.slice(0,3).map(ev => {
               const activeOnEv = normalizePeople(ev.people).filter(id => enabledPeople.has(id));
               const isPartial = enabledPeople.size > 1 && activeOnEv.length < enabledPeople.size;
-              return `<div class="cal-chip cal-chip-${ev.kind}" title="${esc(ev.title)}"><span class="truncate" style="width:100%;">${ev.icon} ${esc(ev.chip)}</span>${isPartial ? `<div style="display:flex;align-items:center;gap:3px;">${renderPeopleDots(ev.people)}</div>` : ""}</div>`;
+              return `<div class="cal-chip ${isIdea(ev) ? "cal-chip-idea" : `cal-chip-${ev.kind}`}" title="${esc(ev.title)}${isIdea(ev)?" (Idea)":""}"><span class="truncate" style="width:100%;">${ev.icon} ${esc(ev.chip)}</span>${isPartial ? `<div style="display:flex;align-items:center;gap:3px;">${renderPeopleDots(ev.people)}</div>` : ""}</div>`;
             }).join("")}
             ${filtered.length > 3 ? `<div class="muted" style="font-size:11px;padding-left:3px;">+${filtered.length-3} more</div>` : ""}
-            ${showGap && filtered.length < 3 ? `<div class="cal-chip cal-chip-gap"><span class="truncate" style="width:100%;">⚠ No hotel</span></div>` : ""}
+            ${showGap ? `<div class="cal-chip cal-chip-gap" title="${esc(noHotelLabel)} booked for this night"><span class="truncate" style="width:100%;">⚠ ${esc(noHotelLabel)}</span></div>` : ""}
           </div>
         </button>`;
       };
@@ -710,7 +972,7 @@
       const renderOverlap = () => `<div class="card" style="padding:0;overflow:hidden;">
         <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
           <div><h2 style="margin:0;font-size:15px;">Who Is Where? · Overlap Matrix</h2><div class="muted">Toggle people in the top bar to compare any subset. Click a row to edit that day.</div></div>
-          <div style="display:flex;gap:12px;font-size:12px;font-weight:600;"><span style="color:var(--success);">✓ Together</span><span style="color:var(--warning);">⇄ Split</span></div>
+          <div style="display:flex;gap:12px;font-size:12px;font-weight:600;"><span style="color:var(--success);">✓ Together</span><span style="color:var(--warning);">⇄ Split</span><span style="color:var(--idea-ink);">● Idea</span><span style="color:var(--error);">⚠ No hotel</span></div>
         </div>
         <div class="table-wrap">
           <table style="min-width:620px;">
@@ -722,7 +984,8 @@
                   <td style="font-weight:700;white-space:nowrap;">${fmtShortDate(d.iso)}</td>
                   ${actTrav.map(t => {
                     const s = getPersonDaySummary(t.id, d.iso);
-                    return `<td>${s.transit.map(tr => `<div style="font-weight:600;">${tr.icon} ${esc(tr.label)}</div>`).join("")}${s.hotel ? `<div class="muted">🏨 ${esc(s.hotel.city||s.hotel.name)}</div>` : (!s.transit.length ? `<span class="muted">—</span>` : "")}</td>`;
+                    const needsH = d.needsHotelNight && !s.hasBookedHotel;
+                    return `<td>${s.transit.map(tr => `<div style="font-weight:600;${tr.status==="Idea"?"color:var(--idea-ink);":""}">${tr.icon} ${esc(tr.label)}${tr.status==="Idea"?` <span class="pill pill-idea" style="font-size:10px;padding:0 6px;margin-left:4px;">Idea</span>`:""}</div>`).join("")}${s.hotel ? `<div class="${s.hotel.status==="Idea"?"":"muted"}" style="${s.hotel.status==="Idea"?"color:var(--idea-ink);font-weight:600;":""}">🏨 ${esc(s.hotel.city||s.hotel.name)}${s.hotel.status==="Idea"?` <span class="pill pill-idea" style="font-size:10px;padding:0 6px;margin-left:4px;">Idea</span>`:""}</div>` : ""}${needsH ? `<div style="color:var(--error);font-size:11.5px;font-weight:600;">⚠ No hotel</div>` : (!s.transit.length && !s.hotel ? `<span class="muted">—</span>` : "")}</td>`;
                   }).join("")}
                   <td style="white-space:nowrap;">
                     ${ov.status==="together" ? `<span class="pill pill-success">✓ Together</span>` : ov.status==="split" ? `<span class="pill pill-warn" title="${esc(ov.detail)}">⇄ Split</span>` : `<span class="muted">Open</span>`}
@@ -736,18 +999,18 @@
 
       const renderAgenda = () => `<div class="stack" style="gap:10px;">
         ${days.filter(d => d.inTrip).map(d => {
-          const { events, hasHotelNight } = getEventsForDate(d.iso);
-          const filtered = calFilter === "all" ? events : events.filter(e => e.kind === calFilter);
+          const { events, hasBookedHotel, noHotelLabel } = getEventsForDate(d.iso);
+          const filtered = events.filter(matchesCalFilter);
           const ov = getDayOverlapStatus(d.iso);
           return `<div data-cd="${d.iso}" class="card" style="padding:13px 15px;cursor:pointer;${d.iso===sel.iso?"border-color:var(--primary)":""}">
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:8px;">
               <strong>${fmtPrettyDate(d.iso)}</strong>
-              <div style="display:flex;gap:8px;font-size:12px;">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;">
                 ${ov.status==="together"?`<span style="color:var(--success);font-weight:600;">✓ All together</span>`:ov.status==="split"?`<span style="color:var(--warning);font-weight:600;">⇄ ${esc(ov.detail)}</span>`:""}
-                ${d.needsHotelNight && !hasHotelNight ? `<span style="color:var(--warning);">⚠ Hotel needed</span>` : ""}
+                ${d.needsHotelNight && !hasBookedHotel ? `<span class="pill pill-err" style="font-size:11px;padding:2px 8px;">⚠ ${esc(noHotelLabel)} booked</span>` : ""}
               </div>
             </div>
-            ${filtered.length ? `<div style="display:flex;flex-direction:column;gap:6px;">${filtered.map(ev => `<div class="cal-chip cal-chip-${ev.kind}" style="padding:6px 9px;flex-direction:column;align-items:flex-start;gap:2px;"><div style="display:flex;justify-content:space-between;width:100%;gap:8px;"><strong>${ev.icon} ${esc(ev.title)}</strong>${renderPeopleDots(ev.people)}</div><div class="muted">${esc(ev.time)}${ev.ref?" · "+esc(ev.ref):""}</div></div>`).join("")}</div>` : `<div class="muted">Open day — click to add ticket or hotel</div>`}
+            ${filtered.length ? `<div style="display:flex;flex-direction:column;gap:6px;">${filtered.map(ev => `<div class="cal-chip ${isIdea(ev) ? "cal-chip-idea" : `cal-chip-${ev.kind}`}" style="padding:6px 9px;flex-direction:column;align-items:flex-start;gap:2px;"><div style="display:flex;justify-content:space-between;width:100%;gap:8px;align-items:center;"><strong style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;">${ev.icon} ${esc(ev.title)}${isIdea(ev)?`<span class="pill pill-idea" style="font-size:10.5px;padding:1px 7px;">Idea</span>`:""}</strong>${renderPeopleDots(ev.people)}</div><div class="muted">${esc(ev.time)}${ev.ref?" · "+esc(ev.ref):""}</div></div>`).join("")}</div>` : `<div class="muted">Open day — click to add ticket or hotel</div>`}
           </div>`;
         }).join("")}
       </div>`;
@@ -755,7 +1018,7 @@
       el.innerHTML = `<div class="stack">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;" class="no-print">
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            ${[["all","All Items"],["flight","✈ Flights"],["hotel","🏨 Hotels"],["train","🚆 Trains"],["ticket","🎟 Tickets"]].map(([id,l]) => `<button data-cf="${id}" class="btn btn-sm ${calFilter===id?"btn-primary":""}">${l}</button>`).join("")}
+            ${[["all","All Items"],["flight","✈ Flights"],["hotel","🏨 Hotels"],["train","🚆 Trains"],["ticket","🎟 Tickets"],["idea","🟣 Ideas"]].map(([id,l]) => `<button data-cf="${id}" class="btn btn-sm ${calFilter===id?"btn-primary":""}">${l}</button>`).join("")}
           </div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
             <div class="seg-bar">
@@ -795,6 +1058,14 @@
                   <div><h2 style="font-size:15px;">March – April 2027 · Dots show who is on each item</h2></div>
                   <div style="display:flex;gap:12px;font-size:12px;font-weight:600;"><span style="color:var(--success);">✓ Together</span><span style="color:var(--warning);">⇄ Split</span></div>
                 </div>
+                <div class="cal-legend">
+                  <span class="cal-legend-item"><span class="cal-legend-swatch" style="background:var(--c-flight);"></span>Flight</span>
+                  <span class="cal-legend-item"><span class="cal-legend-swatch" style="background:var(--c-hotel);"></span>Hotel</span>
+                  <span class="cal-legend-item"><span class="cal-legend-swatch" style="background:var(--c-train);"></span>Train</span>
+                  <span class="cal-legend-item"><span class="cal-legend-swatch" style="background:var(--c-ticket);"></span>Ticket</span>
+                  <span class="cal-legend-item" style="color:var(--idea-ink);font-weight:600;"><span class="cal-legend-swatch" style="background:var(--c-idea);"></span>Idea</span>
+                  <span class="cal-legend-item" style="color:var(--error);font-weight:600;"><span class="cal-legend-swatch" style="background:var(--error);"></span>No hotel booked</span>
+                </div>
                 <div class="cal-scroll"><div class="cal-inner">
                   <div class="cal-weekdays"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
                   <div class="cal-grid">${days.map(renderCell).join("")}</div>
@@ -819,11 +1090,13 @@
               </div>
             </div>
 
+            ${sel.needsHotelNight && !selData.hasBookedHotel ? `<div style="background:#FDF2F2;border:1px dashed #F1C5C2;border-left:4px solid var(--error);border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:12.5px;color:var(--error);font-weight:600;">⚠ ${esc(selData.noHotelLabel)} booked for this night</div>` : ""}
+
             ${selFiltered.length ? `<div style="display:flex;flex-direction:column;gap:10px;">
-              ${selFiltered.map(ev => `<div class="detail-event de-${ev.kind}">
+              ${selFiltered.map(ev => `<div class="detail-event ${isIdea(ev) ? "de-idea" : `de-${ev.kind}`}">
                 <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
                   <strong style="font-size:13.5px;">${ev.icon} ${esc(ev.title)}</strong>
-                  <span class="pill ${ev.status==="Confirmed"||ev.status==="Booked"?"pill-success":""}">${esc(ev.status)}</span>
+                  <span class="pill ${ev.status==="Confirmed"||ev.status==="Booked"?"pill-success":ev.status==="Idea"?"pill-idea":""}">${esc(ev.status)}</span>
                 </div>
                 <div>${renderPeopleBadges(ev.people)}</div>
                 ${ev.time?`<div class="tabular" style="font-size:12.5px;font-weight:600;">${esc(ev.time)}</div>`:""}
@@ -877,20 +1150,37 @@
       const visB = state.bookings.filter(b => matchesActivePeople(b.people));
       const visT = state.tickets.filter(tk => matchesActivePeople(tk.people));
 
+      const checkInBadge = (isoDt, label) => {
+        const hrs = Math.round((new Date(isoDt) - new Date()) / 3600000);
+        if (hrs <= 0 && hrs >= -28) return `<span class="pill pill-success">✓ ${esc(label)}: Check-in open now!</span>`;
+        if (hrs > 0 && hrs <= 48) return `<span class="pill pill-warn">⏰ ${esc(label)} opens in ${hrs}h</span>`;
+        return `<span class="pill">${esc(label)}</span>`;
+      };
+      const flightPasses = state.boardingPasses.filter(bp => bp.targetType === "flight" && enabledPeople.has(bp.personId));
+      const allTargetOptions = [
+        ...state.flights.map(f => `<option value="flight:${esc(f.id)}">✈ ${esc(f.flightNumberFamily)} (${esc(f.depCode)} → ${esc(f.arrCode)}) · ${esc(f.depDate)}</option>`),
+        ...state.tickets.map(tk => `<option value="ticket:${esc(tk.id)}">${tk.type==="train"?"🚆":tk.type==="flight"?"✈":"🎟"} ${esc(tk.title)} (${esc(tk.date)})</option>`)
+      ].join("");
+
       const renderLegs = (legs, title, sub) => !legs.length ? "" : `<section class="card">
         <div class="card-header"><div><h2>${esc(title)}</h2><div class="muted">${esc(sub)}</div></div><span class="pill pill-success">All 4 on same aircraft</span></div>
         <div style="display:flex;flex-direction:column;gap:8px;">
           ${legs.map(leg => {
             const onlyPaula = enabledPeople.size === 1 && enabledPeople.has("paula"), noPaula = !enabledPeople.has("paula");
             const fn = leg.flightNumberFamily === leg.flightNumberPaula ? `<strong class="mono">${esc(leg.flightNumberFamily)}</strong>` : onlyPaula ? `<strong class="mono">${esc(leg.flightNumberPaula)}</strong>` : noPaula ? `<strong class="mono">${esc(leg.flightNumberFamily)}</strong>` : `<strong class="mono">${esc(leg.flightNumberFamily)}</strong> / <strong class="mono">${esc(leg.flightNumberPaula)}</strong> <span class="muted">(codeshare)</span>`;
+            const legPasses = state.boardingPasses.filter(bp => bp.targetType === "flight" && bp.targetId === leg.id && enabledPeople.has(bp.personId));
             return `<div class="leg-box">
-              <div class="leg-top"><div>${fn} <span class="muted">· ${esc(leg.operatedBy)}</span></div><div style="display:flex;align-items:center;gap:8px;">${renderPeopleDots(leg.people)}<span class="muted tabular" style="font-weight:600;">${esc(leg.duration)}</span></div></div>
+              <div class="leg-top"><div>${fn} <span class="muted">· ${esc(leg.operatedBy)}</span></div><div style="display:flex;align-items:center;gap:8px;">${renderPeopleDots(leg.people)}<span class="muted tabular" style="font-weight:600;">${esc(leg.duration)}</span><button type="button" data-bp-attach="flight:${esc(leg.id)}" class="btn btn-sm no-print" style="padding:2px 8px;font-size:11px;">+ Pass</button></div></div>
               <div class="leg-route">
                 <div><div class="time-row"><span class="time-big tabular">${esc(leg.depTime)}</span><span class="iata">${esc(leg.depCode)}</span></div><div class="muted">${esc(leg.depCity)} · ${esc(leg.depDate)}</div></div>
                 <div class="route-arrow"><span class="route-line"></span><span>→</span><span class="route-line"></span></div>
                 <div class="leg-arr"><div class="time-row"><span class="time-big tabular">${esc(leg.arrTime)}</span><span class="iata">${esc(leg.arrCode)}</span></div><div class="muted">${esc(leg.arrCity)} · ${esc(leg.arrDate)}</div></div>
               </div>
               ${leg.note?`<div class="leg-note">${esc(leg.note)}</div>`:""}
+              ${legPasses.length?`<div style="margin-top:9px;padding-top:8px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><span class="muted" style="font-size:11.5px;font-weight:600;">Boarding Passes:</span>${legPasses.map(bp => {
+                const t = state.travelers.find(x => x.id === bp.personId);
+                return `<button type="button" data-bp-open="${esc(bp.id)}" class="bp-pill">🎫 ${esc(t?.short||"Pass")}${bp.seat?" · "+esc(bp.seat):""} · View Pass</button>`;
+              }).join("")}</div>`:""}
             </div>${leg.layoverAfter?`<div class="layover-row"><span class="layover-dot"></span><span>Layover: <strong style="color:var(--ink);">${esc(leg.layoverAfter)}</strong></span></div>`:""}`;
           }).join("")}
         </div>
@@ -934,23 +1224,92 @@
           </div>
         </div>`).join("")}</div>` : ""}
         ${outbound.length||ret.length?`<div class="grid-2-xl">${renderLegs(outbound,"Outbound · Winnipeg → Ho Chi Minh City","Tue, Mar 23 (11:10 AM) → Thu, Mar 25 (12:15 AM) · 2 stops (YVR, NRT)")}${renderLegs(ret,"Return · Ho Chi Minh City → Winnipeg","Wed, Apr 14 (7:00 AM) → Wed, Apr 14 (6:23 PM) · 2 stops (NRT, YVR)")}</div>`:""}
+        <input type="file" id="bpQuickFileInput" accept="image/*,.pdf,.pkpass" multiple class="hidden no-print" />
+        <section class="card" id="boardingPassesSection">
+          <div class="card-header">
+            <div>
+              <h2>Boarding Passes &amp; Airport Check-In</h2>
+              <div class="muted">Drop boarding pass screenshots, PDFs, or Apple/Google Wallet files — filenames auto-match to flight legs, tickets, travellers &amp; seat numbers.</div>
+            </div>
+            <span class="pill" style="font-size:11.5px;">🔒 Saved privately on this device (never uploaded publicly)</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;">
+            ${checkInBadge("2027-03-22T11:10:00-05:00", "Outbound check-in opens Mon, Mar 22, 2027 · 11:10 AM")}
+            ${checkInBadge("2027-04-13T07:00:00+07:00", "Return check-in opens Tue, Apr 13, 2027 · 7:00 AM ICT")}
+          </div>
+          <div class="btn-row no-print" style="margin-bottom:12px;">
+            <a href="https://mail.google.com/mail/u/0/#search/boarding+pass+OR+%22Air+Canada%22+OR+%22ANA%22+OR+%22check-in%22+OR+%22e-ticket%22" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Find Passes in Gmail ↗</a>
+            <a href="https://www.aircanada.com/checkin" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Air Canada Check-In ↗</a>
+            <a href="https://www.ana.co.jp/en/ca/travel-information/online-check-in/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">ANA Check-In ↗</a>
+            <button type="button" id="toggleAddBpBtn" class="btn btn-sm">+ Add Pass Details</button>
+            <button type="button" id="exportPassesBtn" class="btn btn-sm">Export Passes</button>
+            <label class="btn btn-sm" style="cursor:pointer;">Import Passes<input type="file" id="importPassesInput" accept="application/json" class="hidden" /></label>
+          </div>
+          <div id="bpDropzone" class="bp-dropzone no-print" style="margin-bottom:12px;">
+            <input type="file" id="bpDropInput" accept="image/*,.pdf,.pkpass" multiple class="hidden" />
+            <div style="font-weight:700;font-size:13.5px;">Drop boarding pass files here — or click to choose</div>
+            <div class="muted" style="margin-top:3px;">Accepts PNG, JPG, PDF, or .pkpass. Example filename: <span class="mono">AC295_Namgiao_Seat18A.png</span> auto-matches leg, person &amp; seat.</div>
+          </div>
+          <form id="addBpForm" class="hidden no-print" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;">
+            <div class="card-header" style="padding-bottom:8px;margin-bottom:10px;"><h3>Add Boarding Pass / QR Details</h3><button type="button" id="cancelAddBp" class="btn btn-ghost btn-sm">Cancel</button></div>
+            <div class="form-grid">
+              <label class="span-2"><span class="muted">Flight Leg or Ticket</span><select name="target">${allTargetOptions}</select></label>
+              <label><span class="muted">Traveller</span><select name="personId">${state.travelers.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("")}</select></label>
+              <input name="seat" type="text" placeholder="Seat (e.g. 18A)" />
+              <input name="gate" type="text" placeholder="Gate (e.g. C32)" />
+              <input name="group" type="text" placeholder="Zone / Group (e.g. Zone 2)" />
+              <input name="boardingTime" type="text" placeholder="Boarding time (e.g. 10:25 AM)" />
+              <label class="span-2"><span class="muted">Pass image / PDF / .pkpass (optional)</span><input name="passFile" type="file" accept="image/*,.pdf,.pkpass" /></label>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:10px;"><button type="submit" class="btn btn-primary btn-sm">Save Boarding Pass</button></div>
+          </form>
+          ${flightPasses.length ? `<div class="grid-2">${flightPasses.map(bp => {
+            const t = state.travelers.find(x => x.id === bp.personId);
+            return `<div class="bp-card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                <div style="min-width:0;">
+                  <div style="font-weight:700;font-size:13.5px;">✈ ${esc(getPassTargetLabel(bp))}</div>
+                  <div class="muted" style="display:flex;align-items:center;gap:5px;margin-top:2px;">${t?`<span class="pdot" style="background:${personColor(t)};width:7px;height:7px;"></span><strong>${esc(t.name)}</strong>`:""}${bp.fileName?` · <span class="truncate" style="max-width:160px;">${esc(bp.fileName)}</span>`:""}</div>
+                </div>
+                <button type="button" data-bp-open="${esc(bp.id)}" class="btn btn-primary btn-sm no-print">View Pass</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                ${bp.seat?`<span class="pill mono">Seat ${esc(bp.seat)}</span>`:""}
+                ${bp.gate?`<span class="pill mono">Gate ${esc(bp.gate)}</span>`:""}
+                ${bp.group?`<span class="pill">${esc(bp.group)}</span>`:""}
+                ${bp.boardingTime?`<span class="pill tabular">Boards ${esc(bp.boardingTime)}</span>`:""}
+                ${!bp.seat&&!bp.gate&&!bp.group&&!bp.boardingTime?`<span class="muted" style="font-size:11.5px;">Tap View Pass to scan or edit seat/gate</span>`:""}
+              </div>
+            </div>`;
+          }).join("")}</div>` : `<div class="muted" style="font-size:12.5px;">No flight boarding passes attached yet for the active travellers. Check-in opens 24 hours before departure — or ask me right before your trip to pull boarding passes from Gmail.</div>`}
+        </section>
         <section class="card">
           <div class="card-header"><div><h2>Trains, Domestic Flights &amp; Tickets</h2><div class="muted">Click any traveller chip on a ticket to assign/unassign them from that leg.</div></div><span class="muted tabular">${visT.length} shown</span></div>
           ${visT.length ? `<div class="stack" style="gap:10px;">${[...visT].sort((a,b)=>a.date.localeCompare(b.date)).map(tk => {
             const icon = tk.type==="flight"?"✈":tk.type==="train"?"🚆":tk.type==="transfer"?"🚐":"🎟";
             const ppl = normalizePeople(tk.people);
-            return `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;">
+            const tkIdea = tk.status === "Idea";
+            const tkPasses = state.boardingPasses.filter(bp => bp.targetType === "ticket" && bp.targetId === tk.id && enabledPeople.has(bp.personId));
+            return `<div style="${tkIdea?"background:var(--idea-bg);border:1px solid var(--idea-border);border-left:4px solid var(--c-idea);":"background:var(--bg);border:1px solid var(--border);"}border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;">
               <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-start;">
                 <div>
                   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;"><strong style="font-size:14px;">${icon} ${esc(tk.title)}</strong>
-                    <select data-tks="${tk.id}" class="no-print" style="width:auto;padding:3px 8px;font-size:11.5px;">${["Confirmed","Planned","Idea"].map(o=>`<option ${tk.status===o?"selected":""}>${o}</option>`).join("")}</select>
+                    <select data-tks="${tk.id}" class="no-print" style="width:auto;padding:3px 8px;font-size:11.5px;${tkIdea?"color:var(--idea-ink);border-color:var(--idea-border);font-weight:600;":""}">${["Confirmed","Planned","Idea"].map(o=>`<option ${tk.status===o?"selected":""}>${o}</option>`).join("")}</select>
                   </div>
                   <div class="muted" style="margin-top:3px;"><strong style="color:var(--ink);">${fmtPrettyDate(tk.date)}</strong> · ${esc(tk.time)}${tk.operator?" · "+esc(tk.operator):""}${tk.seatInfo?" · "+esc(tk.seatInfo):""}${tk.ref?` · Ref <strong class="mono" style="color:var(--ink);">${esc(tk.ref)}</strong>`:""}</div>
                   ${tk.notes?`<div style="margin-top:4px;">${esc(tk.notes)}</div>`:""}
                 </div>
                 <div style="display:flex;align-items:center;gap:10px;">${tk.costCad?`<strong class="tabular">${fmtCad(tk.costCad)}</strong>`:""}<button data-jc="${tk.date}" class="link-btn no-print" style="color:var(--primary);font-weight:600;">Calendar</button><button data-dtk="${tk.id}" class="btn btn-ghost btn-sm btn-danger no-print">✕</button></div>
               </div>
-              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-top:8px;border-top:1px solid var(--border);" class="no-print">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:8px;border-top:1px solid ${tkIdea?"var(--idea-border)":"var(--border)"};">
+                <span class="muted" style="font-weight:600;">Boarding Pass / QR:</span>
+                ${tkPasses.map(bp => {
+                  const t = state.travelers.find(x => x.id === bp.personId);
+                  return `<button type="button" data-bp-open="${esc(bp.id)}" class="bp-pill">🎫 ${esc(t?.short||"Pass")}${bp.seat?" · "+esc(bp.seat):""} · View</button>`;
+                }).join("")}
+                <button type="button" data-bp-attach="ticket:${esc(tk.id)}" class="btn btn-sm no-print" style="padding:3px 9px;font-size:11.5px;">+ Attach Pass / QR</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-top:8px;border-top:1px solid ${tkIdea?"var(--idea-border)":"var(--border)"};" class="no-print">
                 <span class="muted">Who's going:</span>
                 ${state.travelers.map(t => `<button type="button" data-tkp="${tk.id}:${t.id}" class="pchip ${ppl.includes(t.id)?"":"off"}" style="padding:2px 8px;font-size:11.5px;"><span class="pdot" style="width:6px;height:6px;background:${personColor(t)}"></span>${esc(t.short||t.name)}</button>`).join("")}
               </div>
@@ -974,6 +1333,84 @@
         if (ppl.has(pid)) { if (ppl.size > 1) ppl.delete(pid); else showToast("Keep at least 1 traveller"); } else ppl.add(pid);
         tk.people = Array.from(ppl); saveState(); render();
       }));
+      const bpQuick = document.getElementById("bpQuickFileInput");
+      bpQuick.addEventListener("change", async e => {
+        if (e.target.files && e.target.files.length) await ingestPassFiles(e.target.files, bpPendingTarget);
+        bpPendingTarget = null; e.target.value = "";
+      });
+      el.querySelectorAll("[data-bp-attach]").forEach(b => b.addEventListener("click", () => {
+        const [targetType, targetId] = b.dataset.bpAttach.split(":");
+        bpPendingTarget = { targetType, targetId };
+        bpQuick.click();
+      }));
+      el.querySelectorAll("[data-bp-open]").forEach(b => b.addEventListener("click", () => openBpModal(b.dataset.bpOpen)));
+
+      const dz = document.getElementById("bpDropzone"), di = document.getElementById("bpDropInput");
+      if (dz && di) {
+        dz.addEventListener("click", () => di.click());
+        dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+        dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+        dz.addEventListener("drop", async e => {
+          e.preventDefault(); dz.classList.remove("dragover");
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) await ingestPassFiles(e.dataTransfer.files);
+        });
+        di.addEventListener("change", async e => {
+          if (e.target.files && e.target.files.length) await ingestPassFiles(e.target.files);
+          e.target.value = "";
+        });
+      }
+
+      const bpForm = document.getElementById("addBpForm");
+      document.getElementById("toggleAddBpBtn").addEventListener("click", () => bpForm.classList.toggle("hidden"));
+      document.getElementById("cancelAddBp").addEventListener("click", () => bpForm.classList.add("hidden"));
+      bpForm.addEventListener("submit", async e => {
+        e.preventDefault();
+        const fd = new FormData(bpForm);
+        const [targetType, targetId] = String(fd.get("target") || "flight:f1").split(":");
+        const file = bpForm.passFile.files && bpForm.passFile.files[0];
+        const bp = {
+          id: "bp-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          targetType, targetId, personId: fd.get("personId"),
+          seat: fd.get("seat").trim().toUpperCase(), gate: fd.get("gate").trim().toUpperCase(),
+          group: fd.get("group").trim(), boardingTime: fd.get("boardingTime").trim(),
+          fileName: file ? file.name : "", mimeType: file ? (file.type || "application/octet-stream") : "",
+          hasFile: !!file, addedAt: new Date().toLocaleDateString("en-CA", { month: "short", day: "numeric" })
+        };
+        if (file) { const dataUrl = await readFileAsDataUrl(file); await savePassFile(bp.id, dataUrl); }
+        state.boardingPasses.push(bp);
+        bpForm.reset(); bpForm.classList.add("hidden");
+        saveState(); render(); showToast("Boarding pass saved!");
+      });
+
+      document.getElementById("exportPassesBtn").addEventListener("click", async () => {
+        const files = {};
+        for (const bp of state.boardingPasses) {
+          if (bp.hasFile) { const d = await loadPassFile(bp.id); if (d) files[bp.id] = d; }
+        }
+        const payload = { version: 1, exportedAt: new Date().toISOString(), passes: state.boardingPasses, files };
+        const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "vietnam-2027-private-boarding-passes.json"; a.click(); URL.revokeObjectURL(a.href);
+        showToast("Exported private pass bundle");
+      });
+      document.getElementById("importPassesInput").addEventListener("change", e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = async () => {
+          try {
+            const p = JSON.parse(r.result);
+            if (!p || !Array.isArray(p.passes)) { showToast("Invalid pass bundle"); return; }
+            const existing = new Set(state.boardingPasses.map(x => x.id));
+            let added = 0;
+            for (const bp of p.passes) {
+              if (!existing.has(bp.id)) { state.boardingPasses.push(bp); added++; }
+              if (p.files && p.files[bp.id]) await savePassFile(bp.id, p.files[bp.id]);
+            }
+            saveState(); render(); showToast(`Imported ${added} boarding pass${added===1?"":"es"}!`);
+          } catch (err) { showToast("Could not read pass bundle"); }
+        };
+        r.readAsText(f); e.target.value = "";
+      });
+
       const form = document.getElementById("addTicketForm");
       document.getElementById("toggleAddTicketBtn").addEventListener("click", () => form.classList.toggle("hidden"));
       document.getElementById("cancelAddTicket").addEventListener("click", () => form.classList.add("hidden"));
@@ -1018,12 +1455,12 @@
           <div style="display:flex;justify-content:flex-end;margin-top:12px;"><button type="submit" class="btn btn-primary btn-sm">Save Stay</button></div>
         </form>
         <div class="grid-2">${[...visH].sort((a,b)=>(a.checkIn||"").localeCompare(b.checkIn||"")).map(h => {
-          const nts = nightsBetween(h.checkIn, h.checkOut), ppl = normalizePeople(h.people);
-          return `<div class="card" style="display:flex;flex-direction:column;gap:8px;">
+          const nts = nightsBetween(h.checkIn, h.checkOut), ppl = normalizePeople(h.people), hIdea = h.status === "Idea";
+          return `<div class="card ${hIdea?"card-idea":""}" style="display:flex;flex-direction:column;gap:8px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
               <div><div class="muted">${esc(h.city)} · ${esc(h.checkIn)} → ${esc(h.checkOut)} (${nts}n)</div><h3 style="margin-top:3px;">${esc(h.name)}</h3></div>
               <div style="display:flex;align-items:center;gap:4px;" class="no-print">
-                <select data-hs="${h.id}" style="width:auto;padding:4px 8px;font-size:12px;">${["Booked","Shortlisted","To Book","Idea"].map(o=>`<option ${h.status===o?"selected":""}>${o}</option>`).join("")}</select>
+                <select data-hs="${h.id}" style="width:auto;padding:4px 8px;font-size:12px;${hIdea?"color:var(--idea-ink);border-color:var(--idea-border);font-weight:600;":""}">${["Booked","Shortlisted","To Book","Idea"].map(o=>`<option ${h.status===o?"selected":""}>${o}</option>`).join("")}</select>
                 <button data-dh="${h.id}" class="btn btn-ghost btn-sm btn-danger">✕</button>
               </div>
             </div>
@@ -1196,6 +1633,7 @@
         p.travelers.forEach(t => { t.pnr = "HIDDEN"; t.expediaId = "HIDDEN"; });
         p.hotels.forEach(h => { if (h.confirmation) h.confirmation = "HIDDEN"; });
         p.tickets.forEach(tk => { if (tk.ref) tk.ref = "HIDDEN"; });
+        p.boardingPasses = [];
       }
       const enc = await encodeStateForUrl(p);
       document.getElementById("shareUrlInput").value = `${location.href.split("#")[0]}#trip=${enc}`;
@@ -1222,6 +1660,27 @@
     document.getElementById("openShareBtn").addEventListener("click", async () => { document.getElementById("shareModal").classList.remove("hidden"); await refreshShareLink(); });
     document.getElementById("closeShareModal").addEventListener("click", () => document.getElementById("shareModal").classList.add("hidden"));
     document.getElementById("doneShareBtn").addEventListener("click", () => document.getElementById("shareModal").classList.add("hidden"));
+    const closeBp = () => { document.getElementById("bpModal").classList.add("hidden"); activeBpId = null; };
+    document.getElementById("closeBpModal").addEventListener("click", closeBp);
+    document.getElementById("doneBpModal").addEventListener("click", closeBp);
+    document.getElementById("bpModal").addEventListener("click", e => { if (e.target.id === "bpModal") closeBp(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { closeBp(); document.getElementById("shareModal").classList.add("hidden"); } });
+    document.getElementById("bpEditToggle").addEventListener("click", () => document.getElementById("bpEditForm").classList.toggle("hidden"));
+    document.getElementById("bpEditCancel").addEventListener("click", () => document.getElementById("bpEditForm").classList.add("hidden"));
+    document.getElementById("bpEditForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const bp = state.boardingPasses.find(x => x.id === activeBpId); if (!bp) return;
+      const fd = new FormData(e.target);
+      bp.seat = fd.get("seat").trim().toUpperCase(); bp.gate = fd.get("gate").trim().toUpperCase();
+      bp.group = fd.get("group").trim(); bp.boardingTime = fd.get("boardingTime").trim();
+      saveState(); render(); openBpModal(bp.id); showToast("Pass details updated");
+    });
+    document.getElementById("bpDeleteBtn").addEventListener("click", async () => {
+      const id = activeBpId; if (!id) return;
+      state.boardingPasses = state.boardingPasses.filter(x => x.id !== id);
+      await deletePassFile(id);
+      closeBp(); saveState(); render(); showToast("Boarding pass deleted");
+    });
     document.getElementById("shareIncludePnrs").addEventListener("change", refreshShareLink);
     document.getElementById("copyShareUrlBtn").addEventListener("click", () => copyText(document.getElementById("shareUrlInput").value, "Share link copied!"));
     document.getElementById("copySummaryBtn").addEventListener("click", () => copyText(buildFamilyTextSummary(true), "Family summary copied!"));
