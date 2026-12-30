@@ -233,6 +233,8 @@
 
     /* Flights */
     .leg-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 13px 15px; }
+    .leg-clickable { cursor: pointer; transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease; }
+    .leg-clickable:hover { border-color: var(--primary); box-shadow: 0 3px 12px rgba(31, 91, 76, 0.09); }
     .leg-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; margin-bottom: 9px; }
     .leg-route { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: center; }
     @media (min-width: 520px) { .leg-route { grid-template-columns: 1fr auto 1fr; } .leg-arr { text-align: right; } .leg-arr .time-row { justify-content: flex-end; } }
@@ -247,7 +249,7 @@
     .layover-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
 
     /* Forms & Tables */
-    input[type="text"], input[type="date"], input[type="number"], select, textarea {
+    input[type="text"], input[type="url"], input[type="date"], input[type="number"], select, textarea {
       font-family: inherit; font-size: 13px; padding: 7px 10px; border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong); background: var(--bg); color: var(--ink); width: 100%;
     }
@@ -282,6 +284,83 @@
     .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(23, 33, 30, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px; }
     .modal { width: 100%; max-width: 520px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 14px; }
     .toast { position: fixed; bottom: 20px; right: 20px; z-index: 70; background: var(--ink); color: #FFFFFF; padding: 10px 16px; border-radius: 10px; font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow-lg); }
+
+    /* Google-style Flight Status Card Modal */
+    .gflight-modal {
+      width: 100%; max-width: 660px; max-height: 92vh; overflow-y: auto;
+      background: #FFFFFF; border: 1px solid #dadce0; border-radius: 16px;
+      box-shadow: 0 12px 36px rgba(32, 33, 36, 0.24); padding: 0; color: #202124;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+    .gflight-head {
+      padding: 13px 22px; background: #f8f9fa; border-bottom: 1px solid #e8eaed;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .gflight-head-title { font-size: 13.5px; font-weight: 600; color: #202124; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .gflight-status-pill {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600;
+      padding: 2px 10px; border-radius: 999px; background: #e6f4ea; color: #137333; border: 1px solid #ceead6;
+    }
+    .gflight-status-pill.is-delayed { background: #fce8e6; color: #c5221f; border-color: #fad2cf; }
+    .gflight-status-pill.is-boarding { background: #fef7e0; color: #b06000; border-color: #feefc3; }
+    .gflight-body { padding: 22px 24px 18px; }
+    .gflight-route { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .gflight-end { flex-shrink: 0; }
+    .gflight-end.right { text-align: right; }
+    .gflight-iata { font-size: clamp(28px, 6vw, 40px); font-weight: 400; line-height: 1.05; letter-spacing: -0.02em; color: #202124; }
+    .gflight-airport-link { display: inline-block; margin-top: 6px; font-size: 13px; color: #5f6368; text-decoration: underline; text-underline-offset: 2px; }
+    .gflight-airport-link:hover { color: #1a73e8; }
+    .gflight-track { flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 4px; min-width: 80px; }
+    .gflight-dur { font-size: 13px; color: #5f6368; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+    .gflight-line-wrap { width: 100%; display: flex; align-items: center; gap: 4px; }
+    .gflight-line { flex: 1; height: 2px; background: #188038; border-radius: 2px; }
+    .gflight-plane { width: 22px; height: 22px; fill: #188038; flex-shrink: 0; }
+    .is-delayed .gflight-line { background: #d93025; }
+    .is-delayed .gflight-plane { fill: #d93025; }
+    .gflight-cols { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    @media (min-width: 540px) {
+      .gflight-cols { grid-template-columns: 1fr 1fr; gap: 0; }
+      .gflight-col-left { padding-right: 22px; border-right: 1px solid #dadce0; }
+      .gflight-col-right { padding-left: 22px; }
+    }
+    .gflight-city-date { font-size: 15.5px; font-weight: 500; color: #202124; margin-bottom: 14px; }
+    .gflight-metrics { display: grid; grid-template-columns: minmax(115px, auto) minmax(52px, 1fr) minmax(52px, 1fr); gap: 10px; align-items: start; }
+    .gflight-lbl { font-size: 13px; color: #5f6368; margin-bottom: 4px; }
+    .gflight-time { font-size: clamp(20px, 4vw, 25px); font-weight: 400; color: #188038; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .is-delayed .gflight-time { color: #d93025; }
+    .gflight-strike { font-size: 13px; color: #5f6368; text-decoration: line-through; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .gflight-val { font-size: clamp(20px, 4vw, 25px); font-weight: 400; color: #202124; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .gflight-extra { margin-top: 16px; padding-top: 12px; border-top: 1px dashed #e8eaed; font-size: 12.5px; color: #5f6368; display: flex; flex-direction: column; gap: 6px; }
+    .gflight-footer {
+      padding: 13px 24px; border-top: 1px solid #dadce0; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: #5f6368;
+    }
+    .gflight-footer a { color: #5f6368; text-decoration: underline; text-underline-offset: 2px; }
+    .gflight-footer a:hover { color: #1a73e8; }
+    .gflight-share-btn {
+      width: 34px; height: 34px; border-radius: 999px; border: none; background: transparent;
+      color: #5f6368; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .gflight-share-btn:hover { background: #f1f3f4; color: #202124; }
+    .gflight-edit-box {
+      margin-top: 16px; padding: 14px; border-radius: 12px; background: #f8f9fa; border: 1px solid #dadce0;
+    }
+    .gflight-edit-box label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5f6368; }
+    .gflight-edit-box input, .gflight-edit-box select { background: #FFFFFF; color: #202124; border: 1px solid #dadce0; }
+    .gflight-close-btn {
+      width: 30px; height: 30px; border-radius: 999px; border: none; background: transparent;
+      color: #5f6368; font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .gflight-close-btn:hover { background: #e8eaed; color: #202124; }
+    .idea-quick-box {
+      background: var(--surface); border: 1.5px dashed var(--idea-border); border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 12px;
+    }
+    .idea-price-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+      background: var(--surface); border: 1px solid var(--idea-border); border-radius: 8px;
+      padding: 6px 10px; font-size: 12.5px;
+    }
 
     .fade-in { animation: fadeIn 170ms ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -461,6 +540,62 @@
     </div>
   </div>
 
+  <!-- Google-style Flight Status & Gate Popup Modal -->
+  <div id="flightInfoModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="gfHeaderTitle">
+    <div class="gflight-modal">
+      <div class="gflight-head">
+        <div class="gflight-head-title">
+          <span id="gfHeaderTitle">Flight Status</span>
+          <span id="gfStatusPill" class="gflight-status-pill">Scheduled</span>
+        </div>
+        <button type="button" id="closeFlightModal" class="gflight-close-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="gflight-body">
+        <div id="gfCardContent"></div>
+        <form id="gfEditForm" class="gflight-edit-box hidden">
+          <div style="font-size:12.5px;font-weight:600;color:#202124;margin-bottom:10px;">Update Live Terminal, Gate &amp; Times</div>
+          <div class="form-grid" style="grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:10px;">
+            <label>Status
+              <select name="flightStatus">
+                <option value="Scheduled">Scheduled</option>
+                <option value="On time">On time</option>
+                <option value="Boarding">Boarding</option>
+                <option value="Departed">Departed</option>
+                <option value="Arrived">Arrived</option>
+                <option value="Delayed">Delayed</option>
+              </select>
+            </label>
+            <label>Dep Terminal <input name="depTerminal" type="text" placeholder="e.g. -, M, 1" /></label>
+            <label>Dep Gate <input name="depGate" type="text" placeholder="e.g. 11, C32" /></label>
+            <label>Arr Terminal <input name="arrTerminal" type="text" placeholder="e.g. D, M, 1, 2" /></label>
+            <label>Arr Gate <input name="arrGate" type="text" placeholder="e.g. C45" /></label>
+            <label>Actual Dep Time <input name="actualDepTime" type="text" placeholder="Optional (e.g. 12:07 PM)" /></label>
+            <label>Actual Arr Time <input name="actualArrTime" type="text" placeholder="Optional (e.g. 1:15 PM)" /></label>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+            <button type="button" id="gfEditCancel" class="btn btn-sm" style="background:#FFFFFF;border-color:#dadce0;color:#5f6368;">Cancel</button>
+            <button type="submit" class="btn btn-sm" style="background:#188038;border-color:#188038;color:#FFFFFF;">Save Gate &amp; Status</button>
+          </div>
+        </form>
+      </div>
+      <div class="gflight-footer">
+        <div id="gfFooterMeta" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;"></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" id="gfEditToggle" class="btn btn-sm" style="background:#FFFFFF;border-color:#dadce0;color:#202124;font-size:12px;padding:4px 10px;">Edit Gate / Terminal</button>
+          <button type="button" id="gfShareBtn" class="gflight-share-btn" title="Copy flight &amp; gate status" aria-label="Share flight &amp; gate info">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="2.7"></circle>
+              <circle cx="6" cy="12" r="2.7"></circle>
+              <circle cx="18" cy="19" r="2.7"></circle>
+              <line x1="8.3" y1="10.7" x2="15.7" y2="6.3"></line>
+              <line x1="8.3" y1="13.3" x2="15.7" y2="17.7"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden no-print"></div>
 
   <script>
@@ -493,12 +628,12 @@
         }
       ],
       flights: [
-        { id: "f1", direction: "outbound", people: ["namgiao", "carly", "minh", "paula"], flightNumberFamily: "AC 295", flightNumberPaula: "AC 295", operatedBy: "Air Canada", depIso: "2027-03-23", depDate: "Tue, Mar 23, 2027", depTime: "11:10 AM", depCode: "YWG", depCity: "Winnipeg", arrIso: "2027-03-23", arrDate: "Tue, Mar 23, 2027", arrTime: "12:19 PM", arrCode: "YVR", arrCity: "Vancouver", duration: "3h 9m", layoverAfter: "2h 21m in Vancouver (YVR)" },
-        { id: "f2", direction: "outbound", people: ["namgiao", "carly", "minh", "paula"], flightNumberFamily: "AC 3", flightNumberPaula: "AC 3", operatedBy: "Air Canada", depIso: "2027-03-23", depDate: "Tue, Mar 23, 2027", depTime: "2:40 PM", depCode: "YVR", depCity: "Vancouver", arrIso: "2027-03-24", arrDate: "Wed, Mar 24, 2027", arrTime: "4:40 PM (+1)", arrCode: "NRT", arrCity: "Tokyo Narita", duration: "10h 0m", layoverAfter: "2h 40m in Tokyo Narita (NRT)" },
-        { id: "f3", direction: "outbound", people: ["namgiao", "carly", "minh", "paula"], flightNumberFamily: "AC 6283", flightNumberPaula: "NH 833", operatedBy: "Air Japan (ANA Group)", depIso: "2027-03-24", depDate: "Wed, Mar 24, 2027", depTime: "7:20 PM", depCode: "NRT", depCity: "Tokyo Narita", arrIso: "2027-03-25", arrDate: "Thu, Mar 25, 2027", arrTime: "12:15 AM (+1)", arrCode: "SGN", arrCity: "Ho Chi Minh City", duration: "6h 55m", layoverAfter: "", note: "Codeshare — exact same plane! Lands just after midnight; book HCMC hotel starting Wed, Mar 24." },
-        { id: "f4", direction: "return", people: ["namgiao", "carly", "minh", "paula"], flightNumberFamily: "AC 6282", flightNumberPaula: "AC 6282", operatedBy: "All Nippon Airways", depIso: "2027-04-14", depDate: "Wed, Apr 14, 2027", depTime: "7:00 AM", depCode: "SGN", depCity: "Ho Chi Minh City", arrIso: "2027-04-14", arrDate: "Wed, Apr 14, 2027", arrTime: "3:05 PM", arrCode: "NRT", arrCity: "Tokyo Narita", duration: "6h 5m", layoverAfter: "1h 45m in Tokyo Narita (NRT)", note: "Early departure — arrive at Tan Son Nhat (SGN) by ~4:15 AM." },
-        { id: "f5", direction: "return", people: ["namgiao", "carly", "minh", "paula"], flightNumberFamily: "AC 4", flightNumberPaula: "AC 4", operatedBy: "Air Canada", depIso: "2027-04-14", depDate: "Wed, Apr 14, 2027", depTime: "4:50 PM", depCode: "NRT", depCity: "Tokyo Narita", arrIso: "2027-04-14", arrDate: "Wed, Apr 14, 2027", arrTime: "9:25 AM", arrCode: "YVR", arrCity: "Vancouver", duration: "8h 35m", layoverAfter: "4h 10m in Vancouver (YVR) · Clear Canadian customs" },
-        { id: "f6", direction: "return", people: ["namgiao", "carly", "minh", "paula"], flightNumberFamily: "AC 294", flightNumberPaula: "AC 294", operatedBy: "Air Canada", depIso: "2027-04-14", depDate: "Wed, Apr 14, 2027", depTime: "1:35 PM", depCode: "YVR", depCity: "Vancouver", arrIso: "2027-04-14", arrDate: "Wed, Apr 14, 2027", arrTime: "6:23 PM", arrCode: "YWG", arrCity: "Winnipeg", duration: "2h 48m", layoverAfter: "" }
+        { id: "f1", direction: "outbound", people: ["namgiao", "carly", "minh", "paula"], flightNumberFamily: "AC 295", flightNumberPaula: "AC 295", operatedBy: "Air Canada", depIso: "2027-03-23", depDate: "Tue, Mar 23, 2027", depTime: "11:10 AM", depCode: "YWG", depCity: "Winnipeg", arrIso: "2027-03-23", arrDate: "Tue, Mar 23, 2027", arrTime: "12:19 PM", arrCode: "YVR", arrCity: "Vancouver", duration: "3h 9m", layoverAfter: "2h 21m in Vancouver (YVR)", depTerminal: "-", depGate: "", arrTerminal: "M", arrGate: "", flightStatus: "Scheduled", actualDepTime: "", actualArrTime: "", statusUpdatedAt: "" },
+        { id: "f2", direction: "outbound", people: ["namgiao", "carly", "minh", "paula"], flightNumberFamily: "AC 3", flightNumberPaula: "AC 3", operatedBy: "Air Canada", depIso: "2027-03-23", depDate: "Tue, Mar 23, 2027", depTime: "2:40 PM", depCode: "YVR", depCity: "Vancouver", arrIso: "2027-03-24", arrDate: "Wed, Mar 24, 2027", arrTime: "4:40 PM (+1)", arrCode: "NRT", arrCity: "Tokyo Narita", duration: "10h 0m", layoverAfter: "2h 40m in Tokyo Narita (NRT)", depTerminal: "M", depGate: "", arrTerminal: "1", arrGate: "", flightStatus: "Scheduled", actualDepTime: "", actualArrTime: "", statusUpdatedAt: "" },
+        { id: "f3", direction: "outbound", people: ["namgiao", "carly", "minh", "paula"], flightNumberFamily: "AC 6283", flightNumberPaula: "NH 833", operatedBy: "Air Japan (ANA Group)", depIso: "2027-03-24", depDate: "Wed, Mar 24, 2027", depTime: "7:20 PM", depCode: "NRT", depCity: "Tokyo Narita", arrIso: "2027-03-25", arrDate: "Thu, Mar 25, 2027", arrTime: "12:15 AM (+1)", arrCode: "SGN", arrCity: "Ho Chi Minh City", duration: "6h 55m", layoverAfter: "", note: "Codeshare — exact same plane! Lands just after midnight; book HCMC hotel starting Wed, Mar 24.", depTerminal: "1", depGate: "", arrTerminal: "2", arrGate: "", flightStatus: "Scheduled", actualDepTime: "", actualArrTime: "", statusUpdatedAt: "" },
+        { id: "f4", direction: "return", people: ["namgiao", "carly", "minh", "paula"], flightNumberFamily: "AC 6282", flightNumberPaula: "AC 6282", operatedBy: "All Nippon Airways", depIso: "2027-04-14", depDate: "Wed, Apr 14, 2027", depTime: "7:00 AM", depCode: "SGN", depCity: "Ho Chi Minh City", arrIso: "2027-04-14", arrDate: "Wed, Apr 14, 2027", arrTime: "3:05 PM", arrCode: "NRT", arrCity: "Tokyo Narita", duration: "6h 5m", layoverAfter: "1h 45m in Tokyo Narita (NRT)", note: "Early departure — arrive at Tan Son Nhat (SGN) by ~4:15 AM.", depTerminal: "2", depGate: "", arrTerminal: "1", arrGate: "", flightStatus: "Scheduled", actualDepTime: "", actualArrTime: "", statusUpdatedAt: "" },
+        { id: "f5", direction: "return", people: ["namgiao", "carly", "minh", "paula"], flightNumberFamily: "AC 4", flightNumberPaula: "AC 4", operatedBy: "Air Canada", depIso: "2027-04-14", depDate: "Wed, Apr 14, 2027", depTime: "4:50 PM", depCode: "NRT", depCity: "Tokyo Narita", arrIso: "2027-04-14", arrDate: "Wed, Apr 14, 2027", arrTime: "9:25 AM", arrCode: "YVR", arrCity: "Vancouver", duration: "8h 35m", layoverAfter: "4h 10m in Vancouver (YVR) · Clear Canadian customs", depTerminal: "1", depGate: "", arrTerminal: "M", arrGate: "", flightStatus: "Scheduled", actualDepTime: "", actualArrTime: "", statusUpdatedAt: "" },
+        { id: "f6", direction: "return", people: ["namgiao", "carly", "minh", "paula"], flightNumberFamily: "AC 294", flightNumberPaula: "AC 294", operatedBy: "Air Canada", depIso: "2027-04-14", depDate: "Wed, Apr 14, 2027", depTime: "1:35 PM", depCode: "YVR", depCity: "Vancouver", arrIso: "2027-04-14", arrDate: "Wed, Apr 14, 2027", arrTime: "6:23 PM", arrCode: "YWG", arrCity: "Winnipeg", duration: "2h 48m", layoverAfter: "", depTerminal: "M", depGate: "", arrTerminal: "-", arrGate: "", flightStatus: "Scheduled", actualDepTime: "", actualArrTime: "", statusUpdatedAt: "" }
       ],
       tickets: [
         { id: "tk-sample-1", type: "flight", date: "2027-03-29", time: "TBD", title: "Domestic Flight: HCMC (SGN) → Hue (HUI)", city: "Hue", operator: "Vietnam Airlines / VietJet (Editable)", ref: "", seatInfo: "", people: ["namgiao", "carly", "minh", "paula"], status: "Planned", notes: "Example domestic hop (~1h 20m). Toggle people below if someone travels on a different date." },
@@ -519,23 +654,35 @@
       ],
       boardingPasses: [],
       ideas: [
-        { id: "idea-1", category: "places", title: "War Remnants Museum & Central Post Office", city: "Ho Chi Minh City", area: "District 1", bestTime: "Morning", mapQuery: "Central Post Office Ho Chi Minh City", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Easy flat strolling nearby at Book Street (Nguyen Van Binh) and shaded parks." },
-        { id: "idea-2", category: "places", title: "Imperial City (Citadel) & Thien Mu Pagoda", city: "Hue", area: "Perfume River", bestTime: "Early morning", mapQuery: "Imperial City Hue Vietnam", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Go before midday heat; wide courtyards for exploring with Minh." },
-        { id: "idea-3", category: "places", title: "Hoi An Ancient Town & Japanese Covered Bridge", city: "Hoi An", area: "Old Town", bestTime: "Late afternoon & evening", mapQuery: "Hoi An Ancient Town Vietnam", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Pedestrian-friendly streets — lanterns light up around sunset." },
-        { id: "idea-4", category: "places", title: "Marble Mountains & My Khe Beach", city: "Da Nang", area: "Coastal strip", bestTime: "Morning / late afternoon", mapQuery: "My Khe Beach Da Nang Vietnam", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Relaxed beach time; elevator available at Marble Mountains." },
-        { id: "idea-5", category: "restaurants", title: "Pho Hoa Pasteur", city: "Ho Chi Minh City", area: "District 3", bestTime: "Breakfast or lunch", mapQuery: "Pho Hoa Pasteur Ho Chi Minh City", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Classic Saigon pho spot with spacious indoor seating." },
-        { id: "idea-6", category: "restaurants", title: "Banh Mi Huynh Hoa", city: "Ho Chi Minh City", area: "District 1", bestTime: "Afternoon snack (takeaway)", mapQuery: "Banh Mi Huynh Hoa Ho Chi Minh City", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Famous generously filled banh mi — best grabbed to share." },
-        { id: "idea-7", category: "restaurants", title: "Banh Mi Phuong / Madam Khanh", city: "Hoi An", area: "Old Town", bestTime: "Lunch", mapQuery: "Banh Mi Phuong Hoi An", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Iconic Hoi An banh mi stops, easy to split with family." },
-        { id: "idea-8", category: "things", title: "Lantern Boat Ride on Thu Bon River", city: "Hoi An", area: "Old Town Riverfront", bestTime: "Sunset / evening", mapQuery: "Thu Bon River Lantern Boats Hoi An", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Short calm boat ride floating paper lanterns on the water." },
-        { id: "idea-9", category: "things", title: "Saigon Waterbus / Sunset River Ride", city: "Ho Chi Minh City", area: "Bach Dang Wharf (D1)", bestTime: "Late afternoon", mapQuery: "Bach Dang Wharf Saigon Waterbus", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Cool breezy river view — fun and easy with a baby carrier." },
-        { id: "idea-10", category: "things", title: "Vietnamese Coffee & Egg Coffee Cafe Hop", city: "Ho Chi Minh City", area: "District 1", bestTime: "During Minh's nap time", mapQuery: "Egg Coffee District 1 Ho Chi Minh City", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Duck into air-conditioned cafes during peak afternoon heat." }
+        { id: "idea-1", category: "places", title: "War Remnants Museum & Central Post Office", city: "Ho Chi Minh City", area: "District 1", bestTime: "Morning", price: "40,000 VND (~CA$2.20) museum · Post Office free · Minh free", sourceUrl: "", mapQuery: "Central Post Office Ho Chi Minh City", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Easy flat strolling nearby at Book Street (Nguyen Van Binh) and shaded parks." },
+        { id: "idea-2", category: "places", title: "Imperial City (Citadel) & Thien Mu Pagoda", city: "Hue", area: "Perfume River", bestTime: "Early morning", price: "200,000 VND (~CA$11) Citadel · Pagoda free · kids under 7 free", sourceUrl: "", mapQuery: "Imperial City Hue Vietnam", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Go before midday heat; wide courtyards for exploring with Minh." },
+        { id: "idea-3", category: "places", title: "Hoi An Ancient Town & Japanese Covered Bridge", city: "Hoi An", area: "Old Town", bestTime: "Late afternoon & evening", price: "120,000 VND (~CA$6.50) Old Town pass (5 sights) · kids free", sourceUrl: "", mapQuery: "Hoi An Ancient Town Vietnam", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Pedestrian-friendly streets — lanterns light up around sunset." },
+        { id: "idea-4", category: "places", title: "Marble Mountains & My Khe Beach", city: "Da Nang", area: "Coastal strip", bestTime: "Morning / late afternoon", price: "40,000 VND (~CA$2.20) entry + 15k VND lift · Beach free", sourceUrl: "", mapQuery: "My Khe Beach Da Nang Vietnam", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Relaxed beach time; elevator available at Marble Mountains." },
+        { id: "idea-5", category: "restaurants", title: "Pho Hoa Pasteur", city: "Ho Chi Minh City", area: "District 3", bestTime: "Breakfast or lunch", price: "~95,000–120,000 VND (~CA$5–$6.50) / bowl", sourceUrl: "", mapQuery: "Pho Hoa Pasteur Ho Chi Minh City", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Classic Saigon pho spot with spacious indoor seating." },
+        { id: "idea-6", category: "restaurants", title: "Banh Mi Huynh Hoa", city: "Ho Chi Minh City", area: "District 1", bestTime: "Afternoon snack (takeaway)", price: "~68,000–75,000 VND (~CA$4) / huge sandwich (great to split)", sourceUrl: "", mapQuery: "Banh Mi Huynh Hoa Ho Chi Minh City", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Famous generously filled banh mi — best grabbed to share." },
+        { id: "idea-7", category: "restaurants", title: "Banh Mi Phuong / Madam Khanh", city: "Hoi An", area: "Old Town", bestTime: "Lunch", price: "~30,000–45,000 VND (~CA$1.75–$2.50) / sandwich", sourceUrl: "", mapQuery: "Banh Mi Phuong Hoi An", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Iconic Hoi An banh mi stops, easy to split with family." },
+        { id: "idea-8", category: "things", title: "Lantern Boat Ride on Thu Bon River", city: "Hoi An", area: "Old Town Riverfront", bestTime: "Sunset / evening", price: "~170,000–215,000 VND (~CA$9–$12) / private boat (up to 4)", sourceUrl: "", mapQuery: "Thu Bon River Lantern Boats Hoi An", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Short calm boat ride floating paper lanterns on the water." },
+        { id: "idea-9", category: "things", title: "Saigon Waterbus / Sunset River Ride", city: "Ho Chi Minh City", area: "Bach Dang Wharf (D1)", bestTime: "Late afternoon", price: "15,000 VND (~CA$0.85) / one-way · Minh free", sourceUrl: "", mapQuery: "Bach Dang Wharf Saigon Waterbus", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Cool breezy river view — fun and easy with a baby carrier." },
+        { id: "idea-10", category: "things", title: "Vietnamese Coffee & Egg Coffee Cafe Hop", city: "Ho Chi Minh City", area: "District 1", bestTime: "During Minh's nap time", price: "~45,000–75,000 VND (~CA$2.50–$4) / drink", sourceUrl: "", mapQuery: "Egg Coffee District 1 Ho Chi Minh City", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Duck into air-conditioned cafes during peak afternoon heat." }
       ],
       packing: [
-        { id: "p1", cat: "Documents & Tech", item: "4× Passports (valid past Oct 2027)", packed: false, people: ["namgiao", "carly", "minh", "paula"] },
-        { id: "p2", cat: "Documents & Tech", item: "4× Printed Vietnam e-Visas (incl. Minh)", packed: false, people: ["namgiao", "carly", "minh", "paula"] },
-        { id: "p3", cat: "Documents & Tech", item: "Printed Expedia flight confirmations (see Gmail)", packed: false, people: ["namgiao", "carly", "paula"] },
-        { id: "p4", cat: "Documents & Tech", item: "No-FX credit card + ATM debit card + backup travel cash", packed: false, people: ["namgiao", "carly", "paula"] },
-        { id: "p5", cat: "Documents & Tech", item: "Vietnam eSIMs (Airalo/Ubigi) or roaming plan + power bank", packed: false, people: ["namgiao", "carly", "paula"] },
+        { id: "p1-namgiao", cat: "Documents & Tech", item: "Passport (valid past Oct 2027)", packed: false, people: ["namgiao"] },
+        { id: "p1-carly", cat: "Documents & Tech", item: "Passport (valid past Oct 2027)", packed: false, people: ["carly"] },
+        { id: "p1-minh", cat: "Documents & Tech", item: "Passport (valid past Oct 2027)", packed: false, people: ["minh"] },
+        { id: "p1-paula", cat: "Documents & Tech", item: "Passport (valid past Oct 2027)", packed: false, people: ["paula"] },
+        { id: "p2-namgiao", cat: "Documents & Tech", item: "Printed Vietnam e-Visa", packed: false, people: ["namgiao"] },
+        { id: "p2-carly", cat: "Documents & Tech", item: "Printed Vietnam e-Visa", packed: false, people: ["carly"] },
+        { id: "p2-minh", cat: "Documents & Tech", item: "Printed Vietnam e-Visa", packed: false, people: ["minh"] },
+        { id: "p2-paula", cat: "Documents & Tech", item: "Printed Vietnam e-Visa", packed: false, people: ["paula"] },
+        { id: "p3-namgiao", cat: "Documents & Tech", item: "Printed Expedia flight confirmation (see Gmail)", packed: false, people: ["namgiao"] },
+        { id: "p3-carly", cat: "Documents & Tech", item: "Printed Expedia flight confirmation (see Gmail)", packed: false, people: ["carly"] },
+        { id: "p3-paula", cat: "Documents & Tech", item: "Printed Expedia flight confirmation (see Gmail)", packed: false, people: ["paula"] },
+        { id: "p4-namgiao", cat: "Documents & Tech", item: "No-FX credit card + ATM debit card + backup travel cash", packed: false, people: ["namgiao"] },
+        { id: "p4-carly", cat: "Documents & Tech", item: "No-FX credit card + ATM debit card + backup travel cash", packed: false, people: ["carly"] },
+        { id: "p4-paula", cat: "Documents & Tech", item: "No-FX credit card + ATM debit card + backup travel cash", packed: false, people: ["paula"] },
+        { id: "p5-namgiao", cat: "Documents & Tech", item: "Vietnam eSIM (Airalo/Ubigi) or roaming plan + power bank", packed: false, people: ["namgiao"] },
+        { id: "p5-carly", cat: "Documents & Tech", item: "Vietnam eSIM (Airalo/Ubigi) or roaming plan + power bank", packed: false, people: ["carly"] },
+        { id: "p5-paula", cat: "Documents & Tech", item: "Vietnam eSIM (Airalo/Ubigi) or roaming plan + power bank", packed: false, people: ["paula"] },
         { id: "p6", cat: "Minh — Flight Carry-On", item: "Compact travel stroller + gate-check bag", packed: false, people: ["minh"] },
         { id: "p7", cat: "Minh — Flight Carry-On", item: "Ergonomic baby carrier (Narita & SGN customs)", packed: false, people: ["minh"] },
         { id: "p8", cat: "Minh — Flight Carry-On", item: "Diapers & wipes for 26+ hours travel (plus spares)", packed: false, people: ["minh"] },
@@ -545,18 +692,25 @@
         { id: "p12", cat: "Minh — Vietnam Weather", item: "Clip-on rechargeable stroller fan (HCMC is 33–35°C)", packed: false, people: ["minh"] },
         { id: "p13", cat: "Minh — Vietnam Weather", item: "Baby-safe mosquito repellent + stroller mosquito net", packed: false, people: ["minh"] },
         { id: "p14", cat: "Minh — Vietnam Weather", item: "Sun hat, mineral sunscreen, UV swimwear, breathable cotton sets", packed: false, people: ["minh"] },
-        { id: "p15", cat: "Adults & Health", item: "Light breathable clothes + comfy walking sandals/sneakers", packed: false, people: ["namgiao", "carly", "paula"] },
-        { id: "p16", cat: "Adults & Health", item: "Compact rain umbrellas + warm layer for cold airplanes", packed: false, people: ["namgiao", "carly", "minh", "paula"] },
-        { id: "p17", cat: "Adults & Health", item: "Electrolytes, basic stomach meds, prescriptions in carry-on", packed: false, people: ["namgiao", "carly", "paula"] }
+        { id: "p15-namgiao", cat: "Adults & Health", item: "Light breathable clothes + comfy walking sandals/sneakers", packed: false, people: ["namgiao"] },
+        { id: "p15-carly", cat: "Adults & Health", item: "Light breathable clothes + comfy walking sandals/sneakers", packed: false, people: ["carly"] },
+        { id: "p15-paula", cat: "Adults & Health", item: "Light breathable clothes + comfy walking sandals/sneakers", packed: false, people: ["paula"] },
+        { id: "p16-namgiao", cat: "Adults & Health", item: "Compact rain umbrella + warm layer for cold airplanes", packed: false, people: ["namgiao"] },
+        { id: "p16-carly", cat: "Adults & Health", item: "Compact rain umbrella + warm layer for cold airplanes", packed: false, people: ["carly"] },
+        { id: "p16-minh", cat: "Adults & Health", item: "Compact rain umbrella + warm layer for cold airplanes", packed: false, people: ["minh"] },
+        { id: "p16-paula", cat: "Adults & Health", item: "Compact rain umbrella + warm layer for cold airplanes", packed: false, people: ["paula"] },
+        { id: "p17-namgiao", cat: "Adults & Health", item: "Electrolytes, basic stomach meds & personal prescriptions (carry-on)", packed: false, people: ["namgiao"] },
+        { id: "p17-carly", cat: "Adults & Health", item: "Electrolytes, basic stomach meds & personal prescriptions (carry-on)", packed: false, people: ["carly"] },
+        { id: "p17-paula", cat: "Adults & Health", item: "Electrolytes, basic stomach meds & personal prescriptions (carry-on)", packed: false, people: ["paula"] }
       ]
     };
 
     const STORAGE_KEY = "vietnam_trip_2027_family_v3";
     let state = null, activeTab = "calendar", selectedDate = "2027-03-23", calFilter = "all", calViewMode = "grid";
     let enabledPeople = new Set(), overlapOnly = false, packingFilter = "All", isViewingShared = false;
-    let packingPeople = new Set(), packingOverlapOnly = false;
+    let packingPeople = new Set(), packingGroupByPerson = false;
     let ideasSubTab = "all", ideasCityFilter = "All";
-    let activeBpId = null, bpPendingTarget = null;
+    let activeBpId = null, bpPendingTarget = null, activeFlightModalKey = null;
 
     const clone = o => JSON.parse(JSON.stringify(o));
     const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
@@ -648,9 +802,9 @@
         const paulaPnr = (state.bookings.find(b => b.id === "b-paula") || {}).pnr || "";
         const legRef = onlyPaula ? paulaPnr : noPaula ? famPnr : [famPnr, paulaPnr].filter(Boolean).join(" / ");
         if (f.depIso === iso) {
-          events.push({ kind: "flight", icon: "✈", people: ppl, chip: `${f.depCode}→${f.arrCode} (${onlyPaula?f.flightNumberPaula:f.flightNumberFamily})`, title: `${fNum}: ${f.depCity} (${f.depCode}) → ${f.arrCity} (${f.arrCode})`, time: `${f.depTime} – ${f.arrTime}`, subtitle: `${f.operatedBy} · ${f.duration}${f.layoverAfter?" · Layover: "+f.layoverAfter:""}`, ref: legRef, status: "Confirmed", note: f.note || "" });
+          events.push({ kind: "flight", flightId: f.id, icon: "✈", people: ppl, chip: `${f.depCode}→${f.arrCode} (${onlyPaula?f.flightNumberPaula:f.flightNumberFamily})`, title: `${fNum}: ${f.depCity} (${f.depCode}) → ${f.arrCity} (${f.arrCode})`, time: `${f.depTime} – ${f.arrTime}`, subtitle: `${f.operatedBy} · ${f.duration}${f.layoverAfter?" · Layover: "+f.layoverAfter:""}`, ref: legRef, status: "Confirmed", note: f.note || "" });
         } else if (f.arrIso === iso && f.arrIso !== f.depIso) {
-          events.push({ kind: "flight", icon: "🛬", people: ppl, chip: `Land ${f.arrCode} ${f.arrTime.replace(" (+1)","")}`, title: `Arrive ${f.arrCity} (${f.arrCode}) — ${fNum}`, time: `Arrives ${f.arrTime.replace(" (+1)","")}`, subtitle: `From ${f.depCity} (${f.depCode}) · ${f.operatedBy}`, ref: legRef, status: "Confirmed", note: f.note || "" });
+          events.push({ kind: "flight", flightId: f.id, icon: "🛬", people: ppl, chip: `Land ${f.arrCode} ${f.arrTime.replace(" (+1)","")}`, title: `Arrive ${f.arrCity} (${f.arrCode}) — ${fNum}`, time: `Arrives ${f.arrTime.replace(" (+1)","")}`, subtitle: `From ${f.depCity} (${f.depCode}) · ${f.operatedBy}`, ref: legRef, status: "Confirmed", note: f.note || "" });
         }
       });
       state.tickets.forEach(tk => {
@@ -702,6 +856,17 @@
       if (mode === "z." && typeof DecompressionStream !== "undefined") { const ds = new DecompressionStream("deflate-raw"); const w = ds.writable.getWriter(); w.write(bytes); w.close(); return JSON.parse(await new Response(ds.readable).text()); }
       return JSON.parse(new TextDecoder().decode(bytes));
     }
+    function singularizeSplitPackingLabel(label) {
+      let s = String(label || "").trim().replace(/^\d+\s*[×x]\s*/i, "").replace(/\s*\(incl\.\s*Minh\)/i, "").trim();
+      s = s
+        .replace(/^Passports\b/i, "Passport")
+        .replace(/^Printed Vietnam e-Visas\b/i, "Printed Vietnam e-Visa")
+        .replace(/^Printed Expedia flight confirmations\b/i, "Printed Expedia flight confirmation")
+        .replace(/^Printed Expedia confirmations\b/i, "Printed Expedia confirmation")
+        .replace(/^Vietnam eSIMs\b/i, "Vietnam eSIM")
+        .replace(/^Compact rain umbrellas\b/i, "Compact rain umbrella");
+      return s;
+    }
     function hydrateState(loaded) {
       state = loaded;
       delete state.expenses;
@@ -709,13 +874,40 @@
       if (!Array.isArray(state.boardingPasses)) state.boardingPasses = [];
       if (!Array.isArray(state.ideas)) state.ideas = clone(DEFAULT_STATE.ideas);
       if (!Array.isArray(state.packing)) state.packing = clone(DEFAULT_STATE.packing);
+      if (Array.isArray(state.flights)) {
+        state.flights.forEach(f => {
+          const def = DEFAULT_STATE.flights.find(x => x.id === f.id);
+          if (f.depTerminal === undefined) f.depTerminal = def ? def.depTerminal : "-";
+          if (f.arrTerminal === undefined) f.arrTerminal = def ? def.arrTerminal : "-";
+          if (f.depGate === undefined) f.depGate = "";
+          if (f.arrGate === undefined) f.arrGate = "";
+          if (!f.flightStatus) f.flightStatus = "Scheduled";
+          if (f.actualDepTime === undefined) f.actualDepTime = "";
+          if (f.actualArrTime === undefined) f.actualArrTime = "";
+          if (f.statusUpdatedAt === undefined) f.statusUpdatedAt = "";
+        });
+      }
+      state.ideas.forEach(idea => {
+        const def = DEFAULT_STATE.ideas.find(x => x.id === idea.id);
+        if (!idea.price && def && def.price) idea.price = def.price;
+        if (idea.sourceUrl === undefined) idea.sourceUrl = "";
+      });
       state.travelers.forEach((t, i) => { if (t.colorIdx === undefined) t.colorIdx = i; if (!t.short) t.short = t.name.split(" ")[0]; });
       const validIds = new Set(allPersonIds());
+      const expandedPacking = [];
       state.packing.forEach(p => {
-        if (!Array.isArray(p.people) || !p.people.filter(id => validIds.has(id)).length) {
-          p.people = (p.cat && p.cat.startsWith("Minh") && validIds.has("minh")) ? ["minh"] : allPersonIds();
+        const rawPpl = Array.isArray(p.people) ? p.people.filter(id => validIds.has(id)) : [];
+        const ppl = rawPpl.length ? rawPpl : ((p.cat && p.cat.startsWith("Minh") && validIds.has("minh")) ? ["minh"] : allPersonIds());
+        if (ppl.length <= 1) {
+          expandedPacking.push({ ...p, people: [ppl[0]] });
+        } else {
+          const cleaned = singularizeSplitPackingLabel(p.item);
+          ppl.forEach(pid => {
+            expandedPacking.push({ ...p, id: `${p.id}-${pid}`, item: cleaned, people: [pid] });
+          });
         }
       });
+      state.packing = expandedPacking;
       enabledPeople = new Set(allPersonIds());
       packingPeople = new Set(allPersonIds());
     }
@@ -1111,7 +1303,9 @@
             ${sel.needsHotelNight && !selData.hasBookedHotel ? `<div style="background:#FDF2F2;border:1px dashed #F1C5C2;border-left:4px solid var(--error);border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:12.5px;color:var(--error);font-weight:600;">⚠ ${esc(selData.noHotelLabel)} booked for this night</div>` : ""}
 
             ${selFiltered.length ? `<div style="display:flex;flex-direction:column;gap:10px;">
-              ${selFiltered.map(ev => `<div class="detail-event ${isIdea(ev) ? "de-idea" : `de-${ev.kind}`}">
+              ${selFiltered.map(ev => {
+                const fModalKey = ev.flightId ? ev.flightId : (ev.kind === "flight" && ev.ticketId ? `ticket:${ev.ticketId}` : "");
+                return `<div class="detail-event ${isIdea(ev) ? "de-idea" : `de-${ev.kind}`} ${fModalKey ? "leg-clickable" : ""}" ${fModalKey ? `data-flight-modal="${esc(fModalKey)}" role="button" tabindex="0" title="Click for gate, terminal &amp; flight status"` : ""}>
                 <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
                   <strong style="font-size:13.5px;">${ev.icon} ${esc(ev.title)}</strong>
                   <span class="pill ${ev.status==="Confirmed"||ev.status==="Booked"?"pill-success":ev.status==="Idea"?"pill-idea":""}">${esc(ev.status)}</span>
@@ -1121,8 +1315,9 @@
                 ${ev.subtitle?`<div class="muted">${esc(ev.subtitle)}</div>`:""}
                 ${ev.ref?`<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;"><span class="muted">Ref: <strong class="mono" style="color:var(--ink);">${esc(ev.ref)}</strong></span><button data-copy="${esc(ev.ref)}" class="link-btn no-print" style="color:var(--primary);font-weight:600;">Copy</button></div>`:""}
                 ${ev.note?`<div class="muted" style="padding-top:6px;border-top:1px solid var(--border);">${esc(ev.note)}</div>`:""}
-                ${ev.ticketId?`<div style="text-align:right;" class="no-print"><button data-dtk="${ev.ticketId}" class="link-btn" style="font-size:11.5px;">Remove ticket</button></div>`:""}
-              </div>`).join("")}
+                ${fModalKey ? `<div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;font-size:11.5px;color:var(--primary);font-weight:600;" class="no-print"><span>Gate &amp; status ›</span>${ev.ticketId?`<button data-dtk="${ev.ticketId}" class="link-btn" style="font-size:11.5px;">Remove ticket</button>`:""}</div>` : (ev.ticketId?`<div style="text-align:right;" class="no-print"><button data-dtk="${ev.ticketId}" class="link-btn" style="font-size:11.5px;">Remove ticket</button></div>`:"")}
+              </div>`;
+              }).join("")}
             </div>` : `<div style="text-align:center;padding:16px;background:var(--bg);border:1px solid var(--border);border-radius:10px;" class="muted">No events for the selected traveller(s) on this date.<div style="margin-top:8px;"><button id="emptyDayAddBtn" class="btn btn-primary btn-sm no-print">+ Add Ticket, Train, or Hotel</button></div></div>`}
           </aside>
         </div>
@@ -1133,6 +1328,10 @@
       el.querySelectorAll("[data-cm]").forEach(b => b.addEventListener("click", () => { calViewMode = b.dataset.cm; render(); }));
       el.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => copyText(b.dataset.copy, `Copied ${b.dataset.copy}`)));
       el.querySelectorAll("[data-dtk]").forEach(b => b.addEventListener("click", () => { state.tickets = state.tickets.filter(x => x.id !== b.dataset.dtk); saveState(); render(); showToast("Removed"); }));
+      el.querySelectorAll("[data-flight-modal]").forEach(box => {
+        box.addEventListener("click", e => { if (e.target.closest("button, a, select, input")) return; openFlightModal(box.dataset.flightModal); });
+        box.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { if (e.target.closest("button, a, select, input")) return; e.preventDefault(); openFlightModal(box.dataset.flightModal); } });
+      });
       const idx = days.findIndex(d => d.iso === sel.iso);
       document.getElementById("prevDayBtn").addEventListener("click", () => { if (idx > 0) { selectedDate = days[idx-1].iso; render(); } });
       document.getElementById("nextDayBtn").addEventListener("click", () => { if (idx < days.length - 1) { selectedDate = days[idx+1].iso; render(); } });
@@ -1185,12 +1384,17 @@
             const onlyPaula = enabledPeople.size === 1 && enabledPeople.has("paula"), noPaula = !enabledPeople.has("paula");
             const fn = leg.flightNumberFamily === leg.flightNumberPaula ? `<strong class="mono">${esc(leg.flightNumberFamily)}</strong>` : onlyPaula ? `<strong class="mono">${esc(leg.flightNumberPaula)}</strong>` : noPaula ? `<strong class="mono">${esc(leg.flightNumberFamily)}</strong>` : `<strong class="mono">${esc(leg.flightNumberFamily)}</strong> / <strong class="mono">${esc(leg.flightNumberPaula)}</strong> <span class="muted">(codeshare)</span>`;
             const legPasses = state.boardingPasses.filter(bp => bp.targetType === "flight" && bp.targetId === leg.id && enabledPeople.has(bp.personId));
-            return `<div class="leg-box">
-              <div class="leg-top"><div>${fn} <span class="muted">· ${esc(leg.operatedBy)}</span></div><div style="display:flex;align-items:center;gap:8px;">${renderPeopleDots(leg.people)}<span class="muted tabular" style="font-weight:600;">${esc(leg.duration)}</span><button type="button" data-bp-attach="flight:${esc(leg.id)}" class="btn btn-sm no-print" style="padding:2px 8px;font-size:11px;">+ Pass</button></div></div>
+            const displayGate = leg.depGate || (legPasses.find(bp => bp.gate) || {}).gate || "";
+            return `<div class="leg-box leg-clickable" data-flight-modal="${esc(leg.id)}" role="button" tabindex="0" title="Click for gate, terminal &amp; flight status">
+              <div class="leg-top"><div>${fn} <span class="muted">· ${esc(leg.operatedBy)}</span></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${displayGate ? `<span class="pill pill-success mono" style="font-size:11px;padding:1px 7px;">Gate ${esc(displayGate)}</span>` : ""}${renderPeopleDots(leg.people)}<span class="muted tabular" style="font-weight:600;">${esc(leg.duration)}</span><button type="button" data-bp-attach="flight:${esc(leg.id)}" class="btn btn-sm no-print" style="padding:2px 8px;font-size:11px;">+ Pass</button></div></div>
               <div class="leg-route">
                 <div><div class="time-row"><span class="time-big tabular">${esc(leg.depTime)}</span><span class="iata">${esc(leg.depCode)}</span></div><div class="muted">${esc(leg.depCity)} · ${esc(leg.depDate)}</div></div>
                 <div class="route-arrow"><span class="route-line"></span><span>→</span><span class="route-line"></span></div>
                 <div class="leg-arr"><div class="time-row"><span class="time-big tabular">${esc(leg.arrTime)}</span><span class="iata">${esc(leg.arrCode)}</span></div><div class="muted">${esc(leg.arrCity)} · ${esc(leg.arrDate)}</div></div>
+              </div>
+              <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--ink-muted);" class="no-print">
+                <span>Term ${esc(leg.depTerminal || "-")} → Term ${esc(leg.arrTerminal || "-")}${leg.flightStatus && leg.flightStatus !== "Scheduled" ? ` · <strong style="color:${leg.flightStatus==="Delayed"?"var(--error)":"var(--success)"};">${esc(leg.flightStatus)}</strong>` : ""}</span>
+                <span style="color:var(--primary);font-weight:600;">Gate &amp; status ›</span>
               </div>
               ${leg.note?`<div class="leg-note">${esc(leg.note)}</div>`:""}
               ${legPasses.length?`<div style="margin-top:9px;padding-top:8px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><span class="muted" style="font-size:11.5px;font-weight:600;">Boarding Passes:</span>${legPasses.map(bp => {
@@ -1314,7 +1518,7 @@
                   <div class="muted" style="margin-top:3px;"><strong style="color:var(--ink);">${fmtPrettyDate(tk.date)}</strong> · ${esc(tk.time)}${tk.operator?" · "+esc(tk.operator):""}${tk.seatInfo?" · "+esc(tk.seatInfo):""}${tk.ref?` · Ref <strong class="mono" style="color:var(--ink);">${esc(tk.ref)}</strong>`:""}</div>
                   ${tk.notes?`<div style="margin-top:4px;">${esc(tk.notes)}</div>`:""}
                 </div>
-                <div style="display:flex;align-items:center;gap:10px;"><button data-jc="${tk.date}" class="link-btn no-print" style="color:var(--primary);font-weight:600;">Calendar</button><button data-dtk="${tk.id}" class="btn btn-ghost btn-sm btn-danger no-print">✕</button></div>
+                <div style="display:flex;align-items:center;gap:10px;">${tk.type==="flight"?`<button type="button" data-flight-modal-btn="ticket:${esc(tk.id)}" class="link-btn no-print" style="color:var(--primary);font-weight:600;">Flight Card</button>`:""}<button data-jc="${tk.date}" class="link-btn no-print" style="color:var(--primary);font-weight:600;">Calendar</button><button data-dtk="${tk.id}" class="btn btn-ghost btn-sm btn-danger no-print">✕</button></div>
               </div>
               <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:8px;border-top:1px solid ${tkIdea?"var(--idea-border)":"var(--border)"};">
                 <span class="muted" style="font-weight:600;">Boarding Pass / QR:</span>
@@ -1338,6 +1542,11 @@
       </div>`;
 
       el.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => copyText(b.dataset.copy, `Copied ${b.dataset.copy}`)));
+      el.querySelectorAll("[data-flight-modal]").forEach(box => {
+        box.addEventListener("click", e => { if (e.target.closest("button, a, select, input")) return; openFlightModal(box.dataset.flightModal); });
+        box.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { if (e.target.closest("button, a, select, input")) return; e.preventDefault(); openFlightModal(box.dataset.flightModal); } });
+      });
+      el.querySelectorAll("[data-flight-modal-btn]").forEach(b => b.addEventListener("click", () => openFlightModal(b.dataset.flightModalBtn)));
       el.querySelectorAll("[data-task]").forEach(cb => cb.addEventListener("change", () => { const t = state.actionTasks.find(x => x.id === cb.dataset.task); if (t) { t.done = cb.checked; saveState(); render(); } }));
       el.querySelectorAll("[data-tks]").forEach(s => s.addEventListener("change", () => { const tk = state.tickets.find(x => x.id === s.dataset.tks); if (tk) { tk.status = s.value; saveState(); render(); } }));
       el.querySelectorAll("[data-dtk]").forEach(b => b.addEventListener("click", () => { state.tickets = state.tickets.filter(x => x.id !== b.dataset.dtk); saveState(); render(); showToast("Removed"); }));
@@ -1543,6 +1752,380 @@
       el.querySelectorAll("[data-dp]").forEach(b => b.addEventListener("click", () => { state.travelers = state.travelers.filter(x => x.id !== b.dataset.dp); enabledPeople.delete(b.dataset.dp); if (!enabledPeople.size) enabledPeople = new Set(allPersonIds()); packingPeople.delete(b.dataset.dp); if (!packingPeople.size) packingPeople = new Set(allPersonIds()); saveState(); render(); showToast("Removed"); }));
     }
 
+    // Google-style Flight Status & Gate Modal helpers
+    function fmtGoogleTime(raw) {
+      if (!raw) return "—";
+      const s = String(raw).replace(/\s*\(\+1\)\s*/g, "").trim();
+      const m = s.match(/^(\d{1,2}:\d{2})\s*(AM|PM)$/i);
+      if (m) return `${m[1]} ${m[2].toLowerCase() === "am" ? "a.m." : "p.m."}`;
+      return s;
+    }
+    function fmtGoogleDuration(raw) {
+      if (!raw) return "";
+      return String(raw).replace(/(\d+)\s*m\b/i, "$1min");
+    }
+    function fmtGoogleShortDate(iso, fallback) {
+      try { if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) return fmtShortDate(iso); } catch (e) {}
+      return fallback || "";
+    }
+    function getAirportInfoUrl(code, city) {
+      const q = `${code && code !== "DEP" && code !== "ARR" ? code + " " : ""}${city || ""} airport terminal map info`.trim();
+      return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+    }
+    function getSyncedGateForFlight(targetType, targetId) {
+      const bp = state.boardingPasses.find(x => x.targetType === targetType && x.targetId === targetId && x.gate);
+      return bp ? bp.gate : "";
+    }
+    function getFlightModalData(key) {
+      if (!key) return null;
+      if (key.startsWith("ticket:")) {
+        const tkId = key.slice(7);
+        const tk = state.tickets.find(x => x.id === tkId);
+        if (!tk) return null;
+        const codes = Array.from((tk.title || "").matchAll(/\(([A-Z]{3})\)/g)).map(m => m[1]);
+        const routeParts = (tk.title || "").replace(/^.*?:\s*/, "").split(/\s*(?:→|->)\s*/);
+        const cleanCity = (s, fallback) => (s || fallback || "").replace(/\([A-Z]{3}\)/g, "").trim() || fallback || "";
+        const timeParts = (tk.time && tk.time !== "TBD") ? tk.time.split(/\s*[–-]\s*/) : [];
+        const depTime = timeParts[0] || tk.time || "TBD";
+        const arrTime = timeParts[1] || "—";
+        const depCode = codes[0] || "DEP";
+        const arrCode = codes[1] || "ARR";
+        const depCity = cleanCity(routeParts[0], depCode);
+        const arrCity = cleanCity(routeParts[1], tk.city || arrCode);
+        const numMatch = (tk.title || "").match(/\b([A-Z]{2}\s*\d{2,4})\b/);
+        return {
+          isTicket: true, obj: tk, targetType: "ticket", targetId: tk.id,
+          headerTitle: `${tk.operator || "Flight"}${numMatch ? " · " + numMatch[1] : ""}`,
+          primaryNum: numMatch ? numMatch[1] : tk.title,
+          codeshareNote: "",
+          depCode, arrCode, depCity, arrCity,
+          depDateIso: tk.date, arrDateIso: tk.date,
+          depDateLabel: fmtGoogleShortDate(tk.date, tk.date),
+          arrDateLabel: fmtGoogleShortDate(tk.date, tk.date),
+          depTime, arrTime,
+          actualDepTime: tk.actualDepTime || "", actualArrTime: tk.actualArrTime || "",
+          duration: tk.duration || "",
+          depTerminal: tk.depTerminal !== undefined ? tk.depTerminal : "-",
+          arrTerminal: tk.arrTerminal !== undefined ? tk.arrTerminal : "-",
+          depGate: tk.depGate || "", arrGate: tk.arrGate || "",
+          syncedGate: getSyncedGateForFlight("ticket", tk.id),
+          flightStatus: tk.flightStatus || (tk.status === "Confirmed" ? "Scheduled" : tk.status || "Scheduled"),
+          statusUpdatedAt: tk.statusUpdatedAt || "",
+          layoverAfter: "", note: tk.notes || "", ref: tk.ref || ""
+        };
+      }
+      const f = state.flights.find(x => x.id === key);
+      if (!f) return null;
+      const codeshare = f.flightNumberFamily !== f.flightNumberPaula;
+      return {
+        isTicket: false, obj: f, targetType: "flight", targetId: f.id,
+        headerTitle: `${f.operatedBy} · ${f.flightNumberFamily}${codeshare ? " / " + f.flightNumberPaula : ""}`,
+        primaryNum: f.flightNumberFamily,
+        codeshareNote: codeshare ? `Codeshare: Family ${f.flightNumberFamily} · Paula ${f.flightNumberPaula}` : "",
+        depCode: f.depCode, arrCode: f.arrCode, depCity: f.depCity, arrCity: f.arrCity,
+        depDateIso: f.depIso, arrDateIso: f.arrIso,
+        depDateLabel: fmtGoogleShortDate(f.depIso, f.depDate),
+        arrDateLabel: fmtGoogleShortDate(f.arrIso, f.arrDate),
+        depTime: f.depTime, arrTime: f.arrTime,
+        actualDepTime: f.actualDepTime || "", actualArrTime: f.actualArrTime || "",
+        duration: f.duration || "",
+        depTerminal: f.depTerminal !== undefined ? f.depTerminal : "-",
+        arrTerminal: f.arrTerminal !== undefined ? f.arrTerminal : "-",
+        depGate: f.depGate || "", arrGate: f.arrGate || "",
+        syncedGate: getSyncedGateForFlight("flight", f.id),
+        flightStatus: f.flightStatus || "Scheduled",
+        statusUpdatedAt: f.statusUpdatedAt || "",
+        layoverAfter: f.layoverAfter || "", note: f.note || "", ref: ""
+      };
+    }
+    function closeFlightModal() {
+      const m = document.getElementById("flightInfoModal");
+      if (m) m.classList.add("hidden");
+      activeFlightModalKey = null;
+    }
+    function openFlightModal(key) {
+      const d = getFlightModalData(key);
+      if (!d) return;
+      activeFlightModalKey = key;
+      const status = d.flightStatus || "Scheduled";
+      const isDelayed = status === "Delayed";
+      const isBoarding = status === "Boarding";
+      const labelMap = {
+        Scheduled: ["Scheduled", "Scheduled"],
+        "On time": ["On time", "On time"],
+        Boarding: ["Boarding", "Estimated"],
+        Departed: ["Departed", "Estimated"],
+        Arrived: ["Departed", "Arrived"],
+        Delayed: ["Delayed", "Delayed"]
+      };
+      const [depLbl, arrLbl] = labelMap[status] || [status, "Scheduled"];
+      const depMain = d.actualDepTime ? fmtGoogleTime(d.actualDepTime) : fmtGoogleTime(d.depTime);
+      const arrMain = d.actualArrTime ? fmtGoogleTime(d.actualArrTime) : fmtGoogleTime(d.arrTime);
+      const showDepStrike = d.actualDepTime && fmtGoogleTime(d.actualDepTime) !== fmtGoogleTime(d.depTime);
+      const showArrStrike = d.actualArrTime && fmtGoogleTime(d.actualArrTime) !== fmtGoogleTime(d.arrTime);
+      const gateFromBp = !d.depGate && d.syncedGate;
+      const shownDepGate = d.depGate || d.syncedGate || "-";
+      const shownArrGate = d.arrGate || "-";
+      const passes = state.boardingPasses.filter(bp => bp.targetType === d.targetType && bp.targetId === d.targetId && enabledPeople.has(bp.personId));
+
+      document.getElementById("gfHeaderTitle").textContent = d.headerTitle;
+      const sp = document.getElementById("gfStatusPill");
+      sp.textContent = status;
+      sp.className = "gflight-status-pill" + (isDelayed ? " is-delayed" : isBoarding ? " is-boarding" : "");
+
+      const body = document.getElementById("gfCardContent");
+      body.className = isDelayed ? "is-delayed" : "";
+      body.innerHTML = `
+        <div class="gflight-route">
+          <div class="gflight-end">
+            <div class="gflight-iata">${esc(d.depCode)}</div>
+            <a class="gflight-airport-link" href="${getAirportInfoUrl(d.depCode, d.depCity)}" target="_blank" rel="noopener noreferrer">Airport info</a>
+          </div>
+          <div class="gflight-track">
+            <div class="gflight-dur">${esc(fmtGoogleDuration(d.duration) || "Flight")}</div>
+            <div class="gflight-line-wrap">
+              <div class="gflight-line"></div>
+              <svg class="gflight-plane" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" transform="rotate(90 12 12)"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="gflight-end right">
+            <div class="gflight-iata">${esc(d.arrCode)}</div>
+            <a class="gflight-airport-link" href="${getAirportInfoUrl(d.arrCode, d.arrCity)}" target="_blank" rel="noopener noreferrer">Airport info</a>
+          </div>
+        </div>
+        <div class="gflight-cols">
+          <div class="gflight-col-left">
+            <div class="gflight-city-date">${esc(d.depCity)}${d.depDateLabel ? " · " + esc(d.depDateLabel) : ""}</div>
+            <div class="gflight-metrics">
+              <div>
+                <div class="gflight-lbl">${esc(depLbl)}</div>
+                <div class="gflight-time">${esc(depMain)}</div>
+                ${showDepStrike ? `<div class="gflight-strike">${esc(fmtGoogleTime(d.depTime))}</div>` : ""}
+              </div>
+              <div>
+                <div class="gflight-lbl">Terminal</div>
+                <div class="gflight-val">${esc(d.depTerminal || "-")}</div>
+              </div>
+              <div>
+                <div class="gflight-lbl">Gate</div>
+                <div class="gflight-val">${esc(shownDepGate)}</div>
+              </div>
+            </div>
+          </div>
+          <div class="gflight-col-right">
+            <div class="gflight-city-date">${esc(d.arrCity)}${d.arrDateLabel ? " · " + esc(d.arrDateLabel) : ""}</div>
+            <div class="gflight-metrics">
+              <div>
+                <div class="gflight-lbl">${esc(arrLbl)}</div>
+                <div class="gflight-time">${esc(arrMain)}</div>
+                ${showArrStrike ? `<div class="gflight-strike">${esc(fmtGoogleTime(d.arrTime))}</div>` : ""}
+              </div>
+              <div>
+                <div class="gflight-lbl">Terminal</div>
+                <div class="gflight-val">${esc(d.arrTerminal || "-")}</div>
+              </div>
+              <div>
+                <div class="gflight-lbl">Gate</div>
+                <div class="gflight-val">${esc(shownArrGate)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        ${(d.codeshareNote || d.layoverAfter || d.note || gateFromBp || passes.length) ? `<div class="gflight-extra">
+          ${d.codeshareNote ? `<div><strong>${esc(d.codeshareNote)}</strong></div>` : ""}
+          ${gateFromBp ? `<div style="color:#137333;font-weight:500;">✓ Departure gate synced from attached boarding pass (${esc(d.syncedGate)}).</div>` : ""}
+          ${d.layoverAfter ? `<div>Next layover: <strong style="color:#202124;">${esc(d.layoverAfter)}</strong></div>` : ""}
+          ${d.note ? `<div>${esc(d.note)}</div>` : ""}
+          ${passes.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px;"><span style="font-weight:600;color:#202124;">Boarding Passes:</span>${passes.map(bp => {
+            const t = state.travelers.find(x => x.id === bp.personId);
+            return `<button type="button" data-gf-bp="${esc(bp.id)}" class="bp-pill">🎫 ${esc(t?.short||"Pass")}${bp.seat?" · "+esc(bp.seat):""} · View</button>`;
+          }).join("")}</div>` : ""}
+        </div>` : ""}
+      `;
+      body.querySelectorAll("[data-gf-bp]").forEach(b => b.addEventListener("click", () => {
+        const bpId = b.dataset.gfBp;
+        closeFlightModal();
+        openBpModal(bpId);
+      }));
+
+      const gUrl = `https://www.google.com/search?q=${encodeURIComponent(`${d.primaryNum} flight status`)}`;
+      const faUrl = `https://www.flightaware.com/live/flight/${encodeURIComponent(String(d.primaryNum).replace(/\s+/g, ""))}`;
+      const upd = d.statusUpdatedAt ? `Updated ${esc(d.statusUpdatedAt)}` : "Saved schedule";
+      document.getElementById("gfFooterMeta").innerHTML = `<span>${upd} · Check live:</span> <a href="${gUrl}" target="_blank" rel="noopener noreferrer">Google ↗</a> · <a href="${faUrl}" target="_blank" rel="noopener noreferrer">FlightAware ↗</a>`;
+
+      const form = document.getElementById("gfEditForm");
+      form.classList.add("hidden");
+      form.flightStatus.value = status;
+      form.depTerminal.value = d.depTerminal || "-";
+      form.depGate.value = d.depGate || "";
+      form.arrTerminal.value = d.arrTerminal || "-";
+      form.arrGate.value = d.arrGate || "";
+      form.actualDepTime.value = d.actualDepTime || "";
+      form.actualArrTime.value = d.actualArrTime || "";
+
+      document.getElementById("flightInfoModal").classList.remove("hidden");
+    }
+
+    // Quick-Add Idea from Website / Video URL helpers
+    function isSafeHttpUrl(raw) {
+      if (!raw) return false;
+      try { const u = new URL(raw); return u.protocol === "http:" || u.protocol === "https:"; } catch (e) { return false; }
+    }
+    function isVideoUrl(raw) {
+      try {
+        const h = new URL(raw).hostname.toLowerCase();
+        return /(^|\.)(youtube\.com|youtu\.be|tiktok\.com|vimeo\.com)$/.test(h) || /instagram\.com\/reel/i.test(raw);
+      } catch (e) { return false; }
+    }
+    async function fetchJsonWithTimeout(url, ms = 5000) {
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+      try {
+        const res = await fetch(url, { signal: ctrl ? ctrl.signal : undefined, headers: { Accept: "application/json" } });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        return null;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+    function humanizeSlug(slug) {
+      return decodeURIComponent(String(slug || ""))
+        .replace(/\+/g, " ")
+        .replace(/[-_]+/g, " ")
+        .replace(/\.(html?|php|aspx?)$/i, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace(/\b\w/g, c => c.toUpperCase());
+    }
+    function parseUrlLocally(u) {
+      const host = u.hostname.replace(/^www\./i, "");
+      const path = u.pathname || "";
+      const lowHost = host.toLowerCase();
+      // Google Maps place URL
+      if (/google\./i.test(lowHost) && /\/maps/i.test(path)) {
+        const placeMatch = path.match(/\/maps\/place\/([^/@]+)/i);
+        const qParam = u.searchParams.get("q") || u.searchParams.get("query");
+        if (placeMatch) return { title: humanizeSlug(placeMatch[1]), sourceLabel: "Google Maps" };
+        if (qParam) return { title: humanizeSlug(qParam), sourceLabel: "Google Maps" };
+      }
+      // TripAdvisor slug
+      if (/tripadvisor\./i.test(lowHost)) {
+        const ta = path.match(/-Reviews-([^-]+)(?:-([^-.]+))?\.html/i);
+        if (ta) return { title: humanizeSlug(ta[1]), cityHint: ta[2] ? humanizeSlug(ta[2]) : "", sourceLabel: "TripAdvisor" };
+      }
+      // YouTube / TikTok / Vimeo fallback without oEmbed
+      if (/(youtube\.com|youtu\.be)$/i.test(lowHost)) return { title: "YouTube Video Idea", sourceLabel: "YouTube" };
+      if (/tiktok\.com$/i.test(lowHost)) return { title: "TikTok Video Idea", sourceLabel: "TikTok" };
+      if (/vimeo\.com$/i.test(lowHost)) return { title: "Vimeo Video Idea", sourceLabel: "Vimeo" };
+      // Generic website slug humanizer
+      const segs = path.split("/").filter(Boolean).filter(s => !/^(watch|reel|reels|video|videos|post|p|article|blog|en|vi|index\.html?|d\d+)$/i.test(s) && !/^\d{4,}$/.test(s));
+      const best = segs.length ? segs[segs.length - 1] : host.split(".")[0];
+      const title = humanizeSlug(best) || host;
+      return { title, sourceLabel: host };
+    }
+    function inferIdeaFields({ url, rawTitle, description, author, publisher, cityHint, sourceLabel }) {
+      let title = String(rawTitle || "").trim()
+        .replace(/\s*[-|–—]\s*(YouTube|TikTok|Google Maps|Tripadvisor|TripAdvisor|Instagram|Vimeo|Reddit).*$/i, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (title.length > 95) title = title.slice(0, 92).trim() + "…";
+      const hay = `${title} ${description || ""} ${cityHint || ""} ${url}`.toLowerCase();
+
+      let city = "Vietnam";
+      if (/ho chi minh|saigon|hcmc|bến thành|ben thanh|district 1|district 3|cu chi|củ chi/.test(hay)) city = "Ho Chi Minh City";
+      else if (/hoi an|hội an|thu bon|an bang|cua dai/.test(hay)) city = "Hoi An";
+      else if (/da nang|danang|đà nẵng|my khe|marble mountain|ba na|dragon bridge/.test(hay)) city = "Da Nang";
+      else if (/\bhue\b|huế|perfume river|imperial city|hai van|thien mu/.test(hay)) city = "Hue";
+      else if (/hanoi|ha noi|hà nội|hoan kiem|old quarter|train street/.test(hay)) city = "Hanoi";
+      else if (/phu quoc|phú quốc/.test(hay)) city = "Phu Quoc";
+      else if (/nha trang/.test(hay)) city = "Nha Trang";
+      else if (/da lat|dalat|đà lạt/.test(hay)) city = "Da Lat";
+      else if (/ninh binh|trang an|tam coc/.test(hay)) city = "Ninh Binh";
+      else if (/ha long|halong|hạ long/.test(hay)) city = "Ha Long";
+      else if (/tokyo|narita|shinjuku|shibuya|asakusa|ueno/.test(hay)) city = "Tokyo";
+
+      let area = "";
+      if (/district 1\b|\bd1\b/i.test(hay)) area = "District 1";
+      else if (/district 3\b|\bd3\b/i.test(hay)) area = "District 3";
+      else if (/old town/i.test(hay)) area = "Old Town";
+      else if (/old quarter/i.test(hay)) area = "Old Quarter";
+      else if (/an bang/i.test(hay)) area = "An Bang Beach";
+      else if (/my khe/i.test(hay)) area = "My Khe Beach";
+      else if (/ben thanh/i.test(hay)) area = "Ben Thanh / D1";
+
+      let category = "places";
+      if (/pho\b|phở|banh mi|bánh mì|banh xeo|bun bo|bun cha|coffee|cafe|café|restaurant|food|street food|\beat\b|dining|bistro|bakery|noodle|seafood|michelin|ramen|dim sum|breakfast|lunch|dinner|kitchen|grill|rooftop/.test(hay)) category = "restaurants";
+      else if (/tour|cruise|boat|waterbus|kayak|class|cooking|workshop|spa|massage|show|puppet|cycling|bike|snorkel|experience|things to do|itinerary|day trip|vlog|guide|ride|cable car/.test(hay)) category = "things";
+
+      let price = "";
+      const textOnly = `${rawTitle || ""} ${description || ""}`;
+      if (/\bfree entry\b|\bfree admission\b|\bno entrance fee\b|\bcompletely free\b/i.test(textOnly)) {
+        price = "Free";
+      } else {
+        const pm = textOnly.match(/(?:CA\$|CAD\s*\$?|US\$|USD\s*\$?|\$)\s*\d+(?:\.\d{1,2})?(?:\s*[–-]\s*(?:CA\$|US\$|\$)?\d+(?:\.\d{1,2})?)?|\d[\d,.]*\s*(?:k\s*)?VND/i);
+        if (pm) price = pm[0].trim();
+        else if (category === "restaurants") price = "Est. ~CA$4–$12 / person (edit)";
+        else if (category === "places") price = "Check entry fee (typically Free – ~CA$10)";
+        else price = "Check link for pricing (edit)";
+      }
+
+      const descClean = String(description || "").replace(/\s+/g, " ").trim();
+      const notes = descClean
+        ? (descClean.length > 170 ? descClean.slice(0, 167).trim() + "…" : descClean)
+        : (author ? `From ${sourceLabel} (${author})` : publisher ? `From ${publisher}` : `Saved from ${sourceLabel}`);
+
+      return { sourceLabel, title: title || sourceLabel, city, area, category, price, bestTime: "", notes, sourceUrl: url };
+    }
+    async function extractIdeaFromUrl(rawInput) {
+      let normalized = String(rawInput || "").trim();
+      if (!normalized) return null;
+      if (!/^https?:\/\//i.test(normalized)) normalized = "https://" + normalized;
+      let u;
+      try { u = new URL(normalized); } catch (e) { return null; }
+      if (!isSafeHttpUrl(u.href)) return null;
+      const url = u.href;
+      const enc = encodeURIComponent(url);
+      const host = u.hostname.toLowerCase();
+      const local = parseUrlLocally(u);
+      let meta = null, sourceLabel = local.sourceLabel;
+
+      const isSocialOrVideo = /(youtube\.com|youtu\.be|tiktok\.com|vimeo\.com|reddit\.com)$/i.test(host.replace(/^www\./, ""));
+      if (isSocialOrVideo) {
+        const ne = await fetchJsonWithTimeout(`https://noembed.com/embed?url=${enc}`, 4500);
+        if (ne && ne.title) { meta = { title: ne.title, description: "", author: ne.author_name || "", publisher: ne.provider_name || "" }; sourceLabel = ne.provider_name || local.sourceLabel; }
+        if (!meta && /(youtube\.com|youtu\.be)$/i.test(host.replace(/^www\./, ""))) {
+          const yt = await fetchJsonWithTimeout(`https://www.youtube.com/oembed?url=${enc}&format=json`, 4500);
+          if (yt && yt.title) { meta = { title: yt.title, description: "", author: yt.author_name || "", publisher: "YouTube" }; sourceLabel = "YouTube"; }
+        }
+        if (!meta && /tiktok\.com$/i.test(host.replace(/^www\./, ""))) {
+          const tt = await fetchJsonWithTimeout(`https://www.tiktok.com/oembed?url=${enc}`, 4500);
+          if (tt && tt.title) { meta = { title: tt.title, description: "", author: tt.author_name || "", publisher: "TikTok" }; sourceLabel = "TikTok"; }
+        }
+      }
+      if (!meta && !/google\./i.test(host)) {
+        const ml = await fetchJsonWithTimeout(`https://api.microlink.io?url=${enc}`, 5000);
+        if (ml && ml.data && ml.data.title) {
+          meta = { title: ml.data.title, description: ml.data.description || "", author: ml.data.author || "", publisher: ml.data.publisher || "" };
+          sourceLabel = ml.data.publisher || local.sourceLabel;
+        }
+      }
+      const fromLive = !!(meta && meta.title);
+      const inferred = inferIdeaFields({
+        url,
+        rawTitle: fromLive ? meta.title : local.title,
+        description: meta ? meta.description : "",
+        author: meta ? meta.author : "",
+        publisher: meta ? meta.publisher : "",
+        cityHint: local.cityHint || "",
+        sourceLabel
+      });
+      return { ...inferred, fromLive };
+    }
+
     function renderIdeas(el) {
       const catMeta = {
         places: { icon: "📍", label: "Place to Visit", tabLabel: "Places to Visit" },
@@ -1567,7 +2150,7 @@
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
             <div>
               <h2 style="margin:0;color:var(--idea-ink);">Trip Ideas &amp; Wishlist</h2>
-              <div class="muted" style="margin-top:3px;">Save places to visit, restaurants, and things to do — all color-coded purple to match Ideas on your calendar.</div>
+              <div class="muted" style="margin-top:3px;">Save places to visit, restaurants, and things to do — with estimated prices and quick-add from any link or video.</div>
             </div>
             <button id="toggleAddIdeaBtn" class="btn btn-sm no-print" style="background:var(--c-idea);border-color:var(--c-idea);color:#FFFFFF;">+ Add Idea</button>
           </div>
@@ -1586,6 +2169,14 @@
 
         <form id="addIdeaForm" class="card card-idea hidden no-print">
           <div class="card-header"><h3>Add a New Idea</h3><button type="button" id="cancelAddIdea" class="btn btn-ghost btn-sm">Cancel</button></div>
+          <div class="idea-quick-box">
+            <div style="font-size:12px;font-weight:700;color:var(--idea-ink);margin-bottom:6px;">⚡ Quick Add from Link — paste a website, YouTube, TikTok, or Google Maps URL</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <input id="ideaQuickUrl" name="sourceUrl" type="url" placeholder="https://youtube.com/watch?v=... or any blog / restaurant / Google Maps link" style="flex:1;min-width:200px;" />
+              <button type="button" id="ideaAutoFillBtn" class="btn btn-sm" style="background:var(--c-idea);border-color:var(--c-idea);color:#FFFFFF;flex-shrink:0;">✨ Auto-Fill</button>
+            </div>
+            <div id="ideaFetchStatus" class="muted hidden" style="margin-top:6px;font-size:12px;"></div>
+          </div>
           ${peopleCheckboxGroupHtml("people")}
           <div class="form-grid">
             <label><span class="muted">Category</span><select name="category">
@@ -1597,8 +2188,9 @@
             <input name="city" type="text" required placeholder="City (e.g. Ho Chi Minh City, Hoi An)" />
             <input name="area" type="text" placeholder="Neighborhood / Area" />
             <input name="bestTime" type="text" placeholder="Best time (e.g. Sunset, Morning)" />
-            <input name="notes" type="text" placeholder="Notes (must-try dish, stroller tip...)" class="span-2" />
+            <input name="price" type="text" placeholder="Estimated price (e.g. Free, ~CA$5/person, 40k VND)" class="span-2" />
             <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;"><input name="kidFriendly" type="checkbox" checked /> Stroller / Kid-friendly</label>
+            <input name="notes" type="text" placeholder="Notes (must-try dish, stroller tip, video takeaways...)" class="span-3" />
           </div>
           <div style="display:flex;justify-content:flex-end;margin-top:12px;"><button type="submit" class="btn btn-sm" style="background:var(--c-idea);border-color:var(--c-idea);color:#FFFFFF;">Save Idea</button></div>
         </form>
@@ -1607,6 +2199,7 @@
           const m = catMeta[idea.category] || catMeta.places;
           const ppl = normalizePeople(idea.people);
           const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(idea.mapQuery || `${idea.title} ${idea.city || ""}`)}`;
+          const safeSrc = idea.sourceUrl && isSafeHttpUrl(idea.sourceUrl) ? idea.sourceUrl : "";
           return `<div class="card card-idea" style="display:flex;flex-direction:column;gap:10px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
               <div style="min-width:0;">
@@ -1620,9 +2213,18 @@
               </div>
               <button type="button" data-del-idea="${esc(idea.id)}" class="btn btn-ghost btn-sm btn-danger no-print">✕</button>
             </div>
+            <div class="idea-price-row">
+              <span>💵 <strong>Price:</strong> <span class="tabular">${esc(idea.price || "Price TBD")}</span></span>
+              <button type="button" data-idea-edit-price="${esc(idea.id)}" class="link-btn no-print" style="color:var(--idea-ink);font-weight:600;font-size:11.5px;">Edit</button>
+            </div>
+            <form data-idea-priceform="${esc(idea.id)}" class="hidden no-print" style="display:flex;gap:6px;align-items:center;">
+              <input name="price" type="text" value="${esc(idea.price || "")}" placeholder="e.g. Free, ~CA$5/person, 120k VND" style="flex:1;" />
+              <button type="submit" class="btn btn-sm" style="background:var(--c-idea);border-color:var(--c-idea);color:#FFFFFF;">Save</button>
+            </form>
             ${idea.notes ? `<div style="font-size:12.5px;">${esc(idea.notes)}</div>` : ""}
             <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;" class="no-print">
               <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Google Maps ↗</a>
+              ${safeSrc ? `<a href="${esc(safeSrc)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">${isVideoUrl(safeSrc) ? "▶ Watch Video ↗" : "🔗 Source Link ↗"}</a>` : ""}
               <button type="button" data-idea-cal="${esc(idea.id)}" class="btn btn-sm" style="border-color:var(--idea-border);color:var(--idea-ink);">+ Add to Calendar</button>
             </div>
             <form data-idea-calform="${esc(idea.id)}" class="hidden no-print" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-radius:9px;background:var(--surface);border:1px solid var(--idea-border);">
@@ -1656,6 +2258,16 @@
         if (ppl.has(pid)) { if (ppl.size > 1) ppl.delete(pid); else showToast("Keep at least 1 traveller"); } else ppl.add(pid);
         idea.people = Array.from(ppl); saveState(); render();
       }));
+      el.querySelectorAll("[data-idea-edit-price]").forEach(b => b.addEventListener("click", () => {
+        const f = el.querySelector(`[data-idea-priceform="${b.dataset.ideaEditPrice}"]`);
+        if (f) { f.classList.toggle("hidden"); if (!f.classList.contains("hidden")) f.price.focus(); }
+      }));
+      el.querySelectorAll("[data-idea-priceform]").forEach(f => f.addEventListener("submit", e => {
+        e.preventDefault();
+        const idea = state.ideas.find(x => x.id === f.dataset.ideaPriceform); if (!idea) return;
+        idea.price = f.price.value.trim() || "Price TBD";
+        saveState(); render(); showToast("Price updated!");
+      }));
       el.querySelectorAll("[data-idea-cal]").forEach(b => b.addEventListener("click", () => {
         const f = el.querySelector(`[data-idea-calform="${b.dataset.ideaCal}"]`); if (f) f.classList.toggle("hidden");
       }));
@@ -1664,7 +2276,8 @@
         const idea = state.ideas.find(x => x.id === f.dataset.ideaCalform); if (!idea) return;
         const fd = new FormData(f), date = fd.get("date"), time = fd.get("time").trim() || idea.bestTime || "TBD";
         const m = catMeta[idea.category] || catMeta.places;
-        state.tickets.push({ id: "tk-" + Date.now(), type: "ticket", date, time, title: idea.title, city: idea.city || "", operator: m.label + (idea.area ? " · " + idea.area : ""), ref: "", seatInfo: "", people: normalizePeople(idea.people), status: "Idea", notes: idea.notes || "" });
+        const noteParts = [idea.price ? `Est. price: ${idea.price}` : "", idea.notes || ""].filter(Boolean);
+        state.tickets.push({ id: "tk-" + Date.now(), type: "ticket", date, time, title: idea.title, city: idea.city || "", operator: m.label + (idea.area ? " · " + idea.area : ""), ref: "", seatInfo: "", people: normalizePeople(idea.people), status: "Idea", notes: noteParts.join(" · ") });
         selectedDate = date; saveState(); f.classList.add("hidden"); render();
         showToast(`Added "${idea.title}" to ${fmtShortMonthDay(date)} as an Idea!`);
       }));
@@ -1672,26 +2285,100 @@
       const form = document.getElementById("addIdeaForm");
       document.getElementById("toggleAddIdeaBtn").addEventListener("click", () => form.classList.toggle("hidden"));
       document.getElementById("cancelAddIdea").addEventListener("click", () => form.classList.add("hidden"));
+
+      const urlInput = document.getElementById("ideaQuickUrl");
+      const autoBtn = document.getElementById("ideaAutoFillBtn");
+      const statusEl = document.getElementById("ideaFetchStatus");
+      const runIdeaAutoFill = async () => {
+        const raw = urlInput.value.trim();
+        if (!raw) { showToast("Paste a link first"); return; }
+        autoBtn.disabled = true; autoBtn.textContent = "Fetching…";
+        statusEl.classList.remove("hidden");
+        statusEl.style.color = "var(--ink-muted)";
+        statusEl.textContent = "Fetching details from link…";
+        try {
+          const info = await extractIdeaFromUrl(raw);
+          if (!info) {
+            statusEl.style.color = "var(--error)";
+            statusEl.textContent = "Could not parse that link — please enter a valid https:// URL.";
+            return;
+          }
+          urlInput.value = info.sourceUrl;
+          form.category.value = info.category;
+          form.title.value = info.title;
+          form.city.value = info.city;
+          if (info.area) form.area.value = info.area;
+          if (info.bestTime) form.bestTime.value = info.bestTime;
+          if (info.price) form.price.value = info.price;
+          if (info.notes) form.notes.value = info.notes;
+          statusEl.style.color = "var(--success)";
+          statusEl.textContent = info.fromLive
+            ? `✓ Auto-filled from ${info.sourceLabel} — review & click Save Idea`
+            : `✓ Parsed from ${info.sourceLabel} URL — review details & click Save Idea`;
+          showToast(`Auto-filled from ${info.sourceLabel}!`);
+        } finally {
+          autoBtn.disabled = false; autoBtn.textContent = "✨ Auto-Fill";
+        }
+      };
+      autoBtn.addEventListener("click", runIdeaAutoFill);
+      urlInput.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runIdeaAutoFill(); } });
+      urlInput.addEventListener("paste", () => { setTimeout(() => { if (/^https?:\/\//i.test(urlInput.value.trim())) runIdeaAutoFill(); }, 40); });
+
       form.addEventListener("submit", e => {
         e.preventDefault(); const fd = new FormData(form), ppl = fd.getAll("people");
         if (!ppl.length) { showToast("Select at least 1 traveller"); return; }
         const cat = fd.get("category"), title = fd.get("title").trim(), city = fd.get("city").trim();
-        state.ideas.push({ id: "idea-" + Date.now(), category: cat, title, city, area: fd.get("area").trim(), bestTime: fd.get("bestTime").trim(), mapQuery: `${title} ${city}`, people: ppl, kidFriendly: fd.get("kidFriendly") === "on", notes: fd.get("notes").trim() });
+        const rawSrc = fd.get("sourceUrl").trim();
+        const sourceUrl = isSafeHttpUrl(rawSrc) ? rawSrc : (isSafeHttpUrl("https://" + rawSrc) && /\./.test(rawSrc) ? "https://" + rawSrc : "");
+        const price = fd.get("price").trim() || "Price TBD";
+        state.ideas.push({ id: "idea-" + Date.now(), category: cat, title, city, area: fd.get("area").trim(), bestTime: fd.get("bestTime").trim(), price, sourceUrl, mapQuery: `${title} ${city}`, people: ppl, kidFriendly: fd.get("kidFriendly") === "on", notes: fd.get("notes").trim() });
         ideasSubTab = cat; ideasCityFilter = "All"; saveState(); render(); showToast("Idea saved!");
       });
     }
 
     function renderPacking(el) {
-      const matchesPackPeople = itemPeople => {
-        const ppl = normalizePeople(itemPeople), act = Array.from(packingPeople);
-        if (!act.length) return false;
-        return packingOverlapOnly ? act.every(id => ppl.includes(id)) : act.some(id => ppl.includes(id));
-      };
-      const byPeople = state.packing.filter(p => matchesPackPeople(p.people));
+      const ownerId = p => normalizePeople(p.people)[0];
+      const byPeople = state.packing.filter(p => packingPeople.has(ownerId(p)));
       const cats = ["All", ...Array.from(new Set(state.packing.map(p => p.cat)))];
       const shown = packingFilter === "All" ? byPeople : byPeople.filter(p => p.cat === packingFilter);
       const packedCount = shown.filter(p => p.packed).length;
       const pct = shown.length ? Math.round((packedCount / shown.length) * 100) : 0;
+
+      const renderPackRow = (p, hideOwnerBadge = false) => {
+        const oid = ownerId(p);
+        const t = state.travelers.find(x => x.id === oid);
+        return `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;padding:10px 0;">
+          <label style="display:flex;align-items:center;gap:9px;flex:1;min-width:200px;cursor:pointer;">
+            <input type="checkbox" data-pk="${esc(p.id)}" ${p.packed?"checked":""} />
+            ${(!hideOwnerBadge && t) ? `<span class="pill" style="font-size:11px;padding:1px 8px;flex-shrink:0;"><span class="pdot" style="width:6px;height:6px;background:${personColor(t)}"></span>${esc(t.short||t.name)}</span>` : ""}
+            <span class="${p.packed?"done-text":""}">${esc(p.item)}</span>
+          </label>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+            <select data-pk-owner="${esc(p.id)}" aria-label="Assigned traveller" class="no-print" style="width:auto;padding:2px 6px;font-size:11px;">
+              ${state.travelers.map(tr => `<option value="${esc(tr.id)}" ${tr.id===oid?"selected":""}>${esc(tr.short||tr.name)}</option>`).join("")}
+            </select>
+            <span class="pill" style="font-size:11px;">${esc(p.cat)}</span>
+            <button type="button" data-dpk="${esc(p.id)}" class="btn btn-ghost btn-sm btn-danger no-print">✕</button>
+          </div>
+        </div>`;
+      };
+
+      const listHtml = !shown.length
+        ? `<div class="card muted" style="text-align:center;padding:20px;">No packing items match the selected travellers and category.</div>`
+        : packingGroupByPerson
+          ? state.travelers.filter(t => packingPeople.has(t.id)).map(t => {
+              const items = shown.filter(p => ownerId(p) === t.id);
+              if (!items.length) return "";
+              const pDone = items.filter(x => x.packed).length;
+              return `<div class="card" style="padding:12px 18px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;margin-bottom:2px;border-bottom:1px solid var(--border);">
+                  <strong style="display:inline-flex;align-items:center;gap:7px;font-size:14.5px;"><span class="pdot" style="width:9px;height:9px;background:${personColor(t)}"></span>${esc(t.name)}</strong>
+                  <span class="pill tabular" style="font-size:11.5px;">${pDone} / ${items.length} packed</span>
+                </div>
+                <div class="divider-list">${items.map(p => renderPackRow(p, true)).join("")}</div>
+              </div>`;
+            }).join("")
+          : `<div class="card divider-list" style="padding:4px 18px;">${shown.map(p => renderPackRow(p, false)).join("")}</div>`;
 
       el.innerHTML = `<div class="stack">
         <section class="people-bar no-print" aria-label="Filter packing list by traveller" style="margin-bottom:0;">
@@ -1703,15 +2390,15 @@
             <button type="button" id="packSelAllBtn" class="btn btn-sm">All</button>
             <button type="button" id="packSelCoreBtn" class="btn btn-sm">Namgiao + Carly + Minh</button>
             <label class="pill" style="cursor:pointer;">
-              <input id="packOverlapToggle" type="checkbox" ${packingOverlapOnly?"checked":""} />
-              <span>Shared only</span>
+              <input id="packGroupToggle" type="checkbox" ${packingGroupByPerson?"checked":""} />
+              <span>Group by person</span>
             </label>
           </div>
         </section>
 
         <div class="card">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-            <div><h2 style="margin:0;font-size:16px;">Packing Checklist</h2><div class="muted">${packedCount} of ${shown.length} shown packed (${state.packing.filter(p=>p.packed).length} / ${state.packing.length} total)</div></div>
+            <div><h2 style="margin:0;font-size:16px;">Packing Checklist</h2><div class="muted">${packedCount} of ${shown.length} shown packed (${state.packing.filter(p=>p.packed).length} / ${state.packing.length} total) · 1 separate line item per person</div></div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;" class="no-print">${cats.map(c => `<button data-pc="${esc(c)}" class="btn btn-sm ${packingFilter===c?"btn-primary":""}">${esc(c)}</button>`).join("")}</div>
           </div>
           <div style="display:flex;align-items:center;gap:12px;"><div class="progress-track" style="flex:1;"><div class="progress-fill" style="width:${pct}%"></div></div><span class="tabular muted" style="font-weight:600;">${pct}%</span></div>
@@ -1719,7 +2406,7 @@
 
         <form id="addPackForm" class="card no-print" style="display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-            <span class="muted" style="font-weight:600;">Applies to:</span>
+            <span class="muted" style="font-weight:600;">Add for (creates 1 separate item per person):</span>
             ${state.travelers.map(t => `<label class="pill" style="cursor:pointer;"><input type="checkbox" name="people" value="${esc(t.id)}" ${packingPeople.has(t.id)?"checked":""} /><span class="pdot" style="background:${personColor(t)}"></span>${esc(t.short||t.name)}</label>`).join("")}
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
@@ -1729,20 +2416,7 @@
           </div>
         </form>
 
-        <div class="card divider-list" style="padding:4px 18px;">
-          ${shown.length ? shown.map(p => {
-            const ppl = normalizePeople(p.people);
-            return `<div style="display:flex;flex-direction:column;gap:6px;padding:10px 0;">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                <label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;"><input type="checkbox" data-pk="${p.id}" ${p.packed?"checked":""} /><span class="${p.packed?"done-text":""}">${esc(p.item)}</span></label>
-                <div style="display:flex;align-items:center;gap:8px;"><span class="pill" style="font-size:11px;">${esc(p.cat)}</span><button data-dpk="${p.id}" class="btn btn-ghost btn-sm btn-danger no-print">✕</button></div>
-              </div>
-              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-left:24px;" class="no-print">
-                ${state.travelers.map(t => `<button type="button" data-pki-person="${esc(p.id)}:${esc(t.id)}" class="pchip ${ppl.includes(t.id)?"":"off"}" style="padding:1px 7px;font-size:11px;"><span class="pdot" style="width:6px;height:6px;background:${personColor(t)}"></span>${esc(t.short||t.name)}</button>`).join("")}
-              </div>
-            </div>`;
-          }).join("") : `<div class="muted" style="text-align:center;padding:18px 0;">No packing items match the selected travellers and category.</div>`}
-        </div>
+        ${listHtml}
       </div>`;
 
       el.querySelectorAll("[data-pk-person]").forEach(b => b.addEventListener("click", () => {
@@ -1753,21 +2427,23 @@
       }));
       document.getElementById("packSelAllBtn").addEventListener("click", () => { packingPeople = new Set(allPersonIds()); render(); });
       document.getElementById("packSelCoreBtn").addEventListener("click", () => { packingPeople = new Set(["namgiao","carly","minh"].filter(id => allPersonIds().includes(id))); render(); });
-      document.getElementById("packOverlapToggle").addEventListener("change", e => { packingOverlapOnly = e.target.checked; render(); });
+      document.getElementById("packGroupToggle").addEventListener("change", e => { packingGroupByPerson = e.target.checked; render(); });
       el.querySelectorAll("[data-pc]").forEach(b => b.addEventListener("click", () => { packingFilter = b.dataset.pc; render(); }));
       el.querySelectorAll("[data-pk]").forEach(cb => cb.addEventListener("change", () => { const p = state.packing.find(x => x.id === cb.dataset.pk); if (p) { p.packed = cb.checked; saveState(); render(); } }));
       el.querySelectorAll("[data-dpk]").forEach(b => b.addEventListener("click", () => { state.packing = state.packing.filter(x => x.id !== b.dataset.dpk); saveState(); render(); }));
-      el.querySelectorAll("[data-pki-person]").forEach(b => b.addEventListener("click", () => {
-        const [itemId, pid] = b.dataset.pkiPerson.split(":"), item = state.packing.find(x => x.id === itemId); if (!item) return;
-        const ppl = new Set(normalizePeople(item.people));
-        if (ppl.has(pid)) { if (ppl.size > 1) ppl.delete(pid); else showToast("Keep at least 1 traveller"); } else ppl.add(pid);
-        item.people = Array.from(ppl); saveState(); render();
+      el.querySelectorAll("[data-pk-owner]").forEach(sel => sel.addEventListener("change", () => {
+        const item = state.packing.find(x => x.id === sel.dataset.pkOwner); if (!item) return;
+        item.people = [sel.value]; saveState(); render();
       }));
       document.getElementById("addPackForm").addEventListener("submit", e => {
         e.preventDefault(); const fd = new FormData(e.target), ppl = fd.getAll("people");
         if (!ppl.length) { showToast("Select at least 1 traveller"); return; }
-        state.packing.push({ id:"p-"+Date.now(), cat:fd.get("cat"), item:fd.get("item").trim(), packed:false, people:ppl });
-        saveState(); render(); showToast("Added packing item!");
+        const cat = fd.get("cat"), item = fd.get("item").trim(), now = Date.now();
+        ppl.forEach((pid, i) => {
+          state.packing.push({ id: `p-${now}-${i}`, cat, item, packed: false, people: [pid] });
+        });
+        saveState(); render();
+        showToast(ppl.length > 1 ? `Added ${ppl.length} separate items (1 per person)!` : "Added packing item!");
       });
     }
 
@@ -1843,7 +2519,35 @@
     document.getElementById("closeBpModal").addEventListener("click", closeBp);
     document.getElementById("doneBpModal").addEventListener("click", closeBp);
     document.getElementById("bpModal").addEventListener("click", e => { if (e.target.id === "bpModal") closeBp(); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") { closeBp(); document.getElementById("shareModal").classList.add("hidden"); } });
+    document.getElementById("closeFlightModal").addEventListener("click", closeFlightModal);
+    document.getElementById("flightInfoModal").addEventListener("click", e => { if (e.target.id === "flightInfoModal") closeFlightModal(); });
+    document.getElementById("gfEditToggle").addEventListener("click", () => document.getElementById("gfEditForm").classList.toggle("hidden"));
+    document.getElementById("gfEditCancel").addEventListener("click", () => document.getElementById("gfEditForm").classList.add("hidden"));
+    document.getElementById("gfEditForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const d = getFlightModalData(activeFlightModalKey); if (!d) return;
+      const fd = new FormData(e.target);
+      d.obj.flightStatus = fd.get("flightStatus");
+      d.obj.depTerminal = fd.get("depTerminal").trim() || "-";
+      d.obj.depGate = fd.get("depGate").trim().toUpperCase();
+      d.obj.arrTerminal = fd.get("arrTerminal").trim() || "-";
+      d.obj.arrGate = fd.get("arrGate").trim().toUpperCase();
+      d.obj.actualDepTime = fd.get("actualDepTime").trim();
+      d.obj.actualArrTime = fd.get("actualArrTime").trim();
+      d.obj.statusUpdatedAt = new Date().toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit" });
+      saveState(); render(); openFlightModal(activeFlightModalKey); showToast("Flight gate & status updated!");
+    });
+    document.getElementById("gfShareBtn").addEventListener("click", () => {
+      const d = getFlightModalData(activeFlightModalKey); if (!d) return;
+      const text = [
+        `✈ ${d.headerTitle} (${d.depCode} → ${d.arrCode})`,
+        `Status: ${d.flightStatus}`,
+        `Dep ${d.depCity} (${d.depDateLabel}): ${fmtGoogleTime(d.actualDepTime || d.depTime)} | Terminal ${d.depTerminal || "-"} | Gate ${d.depGate || d.syncedGate || "-"}`,
+        `Arr ${d.arrCity} (${d.arrDateLabel}): ${fmtGoogleTime(d.actualArrTime || d.arrTime)} | Terminal ${d.arrTerminal || "-"} | Gate ${d.arrGate || "-"}`
+      ].join("\n");
+      copyText(text, "Flight gate & status copied!");
+    });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { closeBp(); closeFlightModal(); document.getElementById("shareModal").classList.add("hidden"); } });
     document.getElementById("bpEditToggle").addEventListener("click", () => document.getElementById("bpEditForm").classList.toggle("hidden"));
     document.getElementById("bpEditCancel").addEventListener("click", () => document.getElementById("bpEditForm").classList.add("hidden"));
     document.getElementById("bpEditForm").addEventListener("submit", e => {
