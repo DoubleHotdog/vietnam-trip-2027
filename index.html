@@ -7,6 +7,9 @@
   <meta name="description" content="Multi-person family trip organizer with visual calendar, Who-Is-Where overlap matrix, confirmed flights, hotels, trains, tickets, ideas, visas, and packing." />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231F5B4C'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='white'>✈</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #F8F6F1;
@@ -41,23 +44,42 @@
       --radius-lg: 16px;
       --radius-md: 11px;
       --radius-sm: 8px;
-      --shadow-sm: 0 1px 2px rgba(23, 33, 30, 0.04), 0 4px 14px rgba(23, 33, 30, 0.04);
+      --shadow-sm: 0 2px 6px rgba(23, 33, 30, 0.04), 0 10px 26px rgba(23, 33, 30, 0.05);
       --shadow-lg: 0 18px 44px rgba(23, 33, 30, 0.16);
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
-      --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Fraunces", Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
+      position: relative;
+      min-height: 100vh;
       margin: 0;
-      background: var(--bg);
+      background: #EAE4D8;
       color: var(--ink);
       font-family: var(--font-sans);
       font-size: 14px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: #EAE4D8 url('vietnam-bg.jpg') center 40% / cover no-repeat;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, rgba(247, 244, 237, 0.72) 0%, rgba(248, 246, 241, 0.86) 36%, rgba(248, 246, 241, 0.93) 100%);
+      pointer-events: none;
     }
     .container { max-width: 1160px; margin: 0 auto; padding: 22px 16px 48px; }
     @media (min-width: 640px) { .container { padding: 32px 26px 56px; } }
@@ -71,17 +93,45 @@
 
     /* Banner & Header */
     .shared-banner {
-      background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(229, 222, 209, 0.85); border-radius: var(--radius-md);
       padding: 12px 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center;
       justify-content: space-between; gap: 12px; box-shadow: var(--shadow-sm);
     }
-    .site-header { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 16px; }
+    .site-header { border-bottom: none; padding-bottom: 4px; margin-bottom: 16px; }
+    .hero-banner {
+      position: relative; overflow: hidden; border-radius: 20px; padding: 26px 26px 24px;
+      color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 14px 36px rgba(17, 41, 34, 0.18), 0 2px 6px rgba(17, 41, 34, 0.08);
+      animation: heroEnter 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .hero-banner::before {
+      content: ""; position: absolute; inset: -4%;
+      background: #173F35 url('vietnam-bg.jpg') center 42% / cover no-repeat;
+      animation: heroDrift 32s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+    .hero-banner::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(125deg, rgba(13, 44, 36, 0.84) 0%, rgba(20, 58, 48, 0.64) 55%, rgba(122, 82, 34, 0.42) 100%);
+      z-index: 1;
+    }
+    .hero-banner > * { position: relative; z-index: 2; }
     .header-top { display: flex; flex-direction: column; gap: 14px; }
     @media (min-width: 900px) { .header-top { flex-direction: row; align-items: flex-end; justify-content: space-between; } }
     .eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-muted); font-weight: 600; }
-    h1 { font-family: var(--font-serif); font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.18; margin: 5px 0 6px; }
+    .hero-banner .eyebrow { color: #F5D99F; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.7rem, 3.2vw, 2.35rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.16; margin: 5px 0 6px; }
+    .hero-banner h1 { color: #FFFFFF; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.22); }
     .header-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: var(--ink-muted); font-size: 13.5px; }
     .header-meta strong { color: var(--ink); }
+    .hero-banner .header-meta { color: rgba(255, 255, 255, 0.90); }
+    .hero-banner .header-meta strong { color: #FFFFFF; }
+    .hero-banner .pill { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.32); color: #FFFFFF; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .hero-banner .btn-primary { background: #FFFFFF; border-color: #FFFFFF; color: #164438; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16); }
+    .hero-banner .btn-primary:hover { background: #F4EFE6; border-color: #F4EFE6; }
+    .hero-banner .btn:not(.btn-primary) { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.34); color: #FFFFFF; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .hero-banner .btn:not(.btn-primary):hover { background: rgba(255, 255, 255, 0.25); }
 
     /* Pills & Buttons */
     .pill {
@@ -97,9 +147,11 @@
     .btn {
       display: inline-flex; align-items: center; gap: 6px; font-family: inherit; font-size: 12.5px; font-weight: 600;
       padding: 8px 13px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
-      background: var(--surface); color: var(--ink); cursor: pointer; transition: all 140ms ease;
+      background: var(--surface); color: var(--ink); cursor: pointer; text-decoration: none;
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background 140ms ease, border-color 140ms ease, box-shadow 150ms ease;
     }
-    .btn:hover { background: var(--surface-soft); }
+    .btn:hover { background: var(--surface-soft); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0) scale(0.98); }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
     .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
@@ -108,9 +160,20 @@
     .btn-danger:hover { color: var(--error); }
 
     /* KPI Strip */
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-top: 18px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-top: 14px; }
     @media (min-width: 720px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; box-shadow: var(--shadow-sm); }
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.85); border-radius: var(--radius-md); padding: 12px 14px;
+      box-shadow: 0 4px 16px rgba(23, 33, 30, 0.06);
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+      animation: kpiEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .kpi-card:nth-child(1) { animation-delay: 40ms; }
+    .kpi-card:nth-child(2) { animation-delay: 95ms; }
+    .kpi-card:nth-child(3) { animation-delay: 150ms; }
+    .kpi-card:nth-child(4) { animation-delay: 205ms; }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(23, 33, 30, 0.09); }
     .kpi-label { font-size: 12px; color: var(--ink-muted); }
     .kpi-val { font-size: 16.5px; font-weight: 700; margin-top: 3px; }
     .kpi-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -118,32 +181,43 @@
 
     /* Global People Toggle Bar */
     .people-bar {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(229, 222, 209, 0.85); border-radius: var(--radius-lg);
       padding: 11px 15px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center;
       justify-content: space-between; gap: 10px; box-shadow: var(--shadow-sm);
     }
     .pchip {
       display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
       font-size: 12px; font-weight: 600; border: 1.5px solid var(--primary); background: var(--bg);
-      color: var(--ink); cursor: pointer; font-family: inherit; transition: all 140ms ease;
+      color: var(--ink); cursor: pointer; font-family: inherit;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background 140ms ease, opacity 140ms ease, border-color 140ms ease;
     }
+    .pchip:hover:not(.off) { transform: translateY(-1px); }
+    .pchip:active { transform: scale(0.96); }
     .pchip.off { border-color: var(--border); background: transparent; color: var(--ink-muted); opacity: 0.48; text-decoration: line-through; }
     .pchip-add {
       padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
       border: 1px dashed var(--border-strong); background: transparent; color: var(--ink-muted); cursor: pointer; font-family: inherit;
+      transition: all 140ms ease;
     }
     .pchip-add:hover { border-color: var(--primary); color: var(--ink); }
 
     /* Tabs */
-    .tab-strip { display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 20px; }
+    .tab-strip {
+      display: flex; gap: 6px; overflow-x: auto; white-space: nowrap;
+      background: rgba(255, 255, 255, 0.80); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(229, 222, 209, 0.85); border-radius: 14px; padding: 6px; margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(23, 33, 30, 0.04);
+    }
     .tab-strip::-webkit-scrollbar { height: 4px; }
     .tab-strip::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
     .tab-btn {
-      font-family: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: var(--radius-sm);
-      border: 1px solid transparent; background: transparent; color: var(--ink-muted); cursor: pointer; transition: all 140ms ease;
+      font-family: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 10px;
+      border: 1px solid transparent; background: transparent; color: var(--ink-muted); cursor: pointer;
+      transition: all 160ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .tab-btn:hover { background: var(--surface); color: var(--ink); }
-    .tab-btn.active { background: var(--primary); color: var(--primary-fg); }
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.9); color: var(--ink); }
+    .tab-btn.active { background: var(--primary); color: var(--primary-fg); box-shadow: 0 2px 8px rgba(31, 91, 76, 0.26); }
 
     /* Layout & Cards */
     .stack { display: flex; flex-direction: column; gap: 18px; }
@@ -156,7 +230,10 @@
     .cal-layout { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
     @media (min-width: 1040px) { .cal-layout { grid-template-columns: minmax(0, 1fr) 315px; } }
 
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; box-shadow: var(--shadow-sm); }
+    .card {
+      background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(229, 222, 209, 0.85); border-radius: var(--radius-lg); padding: 18px 20px; box-shadow: var(--shadow-sm);
+    }
     .card-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 11px; margin-bottom: 13px; border-bottom: 1px solid var(--border); }
     .card h2 { font-size: 16px; font-weight: 700; margin: 0; }
     .card h3 { font-size: 14.5px; font-weight: 700; margin: 0; }
@@ -167,11 +244,11 @@
     .cal-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; font-size: 11.5px; font-weight: 600; color: var(--ink-muted); margin-bottom: 6px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
     .cal-cell {
-      text-align: left; font-family: inherit; background: var(--surface); border: 1px solid var(--border);
+      text-align: left; font-family: inherit; background: rgba(255, 255, 255, 0.94); border: 1px solid var(--border);
       border-radius: 10px; padding: 7px; min-height: 114px; display: flex; flex-direction: column; gap: 4px;
-      cursor: pointer; transition: border-color 140ms ease, box-shadow 140ms ease; min-width: 0;
+      cursor: pointer; transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms ease, box-shadow 170ms ease; min-width: 0;
     }
-    .cal-cell:hover { border-color: var(--primary); }
+    .cal-cell:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: 0 6px 16px rgba(31, 91, 76, 0.10); }
     .cal-cell.selected { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(31, 91, 76, 0.22); }
     .cal-cell.outside { background: var(--surface-soft); opacity: 0.48; }
     .cal-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; width: 100%; font-size: 12px; font-weight: 700; }
@@ -196,7 +273,7 @@
     .de-train  { border-left-color: var(--c-train); }
     .de-ticket { border-left-color: var(--c-ticket); }
     .de-idea   { border-color: var(--idea-border); border-left-color: var(--c-idea); background: var(--idea-bg); }
-    .card-idea { border-color: var(--idea-border); border-left: 4px solid var(--c-idea); background: var(--idea-bg); }
+    .card-idea { border-color: var(--idea-border); border-left: 4px solid var(--c-idea); background: rgba(245, 240, 255, 0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
     .cal-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 11.5px; color: var(--ink-muted); padding: 0 0 10px; }
     .cal-legend-item { display: inline-flex; align-items: center; gap: 5px; }
     .cal-legend-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
@@ -221,20 +298,20 @@
     .bp-stat-val { font-size: 14px; font-weight: 700; margin-top: 2px; }
 
     .seg-bar { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; }
-    .seg-btn { font-family: inherit; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 6px; border: none; background: transparent; color: var(--ink-muted); cursor: pointer; }
+    .seg-btn { font-family: inherit; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 6px; border: none; background: transparent; color: var(--ink-muted); cursor: pointer; transition: all 140ms ease; }
     .seg-btn.active { background: var(--primary); color: var(--primary-fg); }
 
     .copy-chip {
       display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 5px 9px;
       border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-soft);
-      color: var(--ink); cursor: pointer; font-family: inherit;
+      color: var(--ink); cursor: pointer; font-family: inherit; transition: background 140ms ease;
     }
     .copy-chip .copy-tag { color: var(--primary); font-weight: 600; }
 
     /* Flights */
     .leg-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 13px 15px; }
-    .leg-clickable { cursor: pointer; transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease; }
-    .leg-clickable:hover { border-color: var(--primary); box-shadow: 0 3px 12px rgba(31, 91, 76, 0.09); }
+    .leg-clickable { cursor: pointer; transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms ease, box-shadow 170ms ease, background 140ms ease; }
+    .leg-clickable:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: 0 8px 20px rgba(31, 91, 76, 0.12); }
     .leg-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; margin-bottom: 9px; }
     .leg-route { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: center; }
     @media (min-width: 520px) { .leg-route { grid-template-columns: 1fr auto 1fr; } .leg-arr { text-align: right; } .leg-arr .time-row { justify-content: flex-end; } }
@@ -265,7 +342,7 @@
     .check-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; cursor: pointer; }
     .done-text { text-decoration: line-through; color: var(--ink-muted); }
     .progress-track { height: 8px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; background: var(--primary); transition: width 200ms ease; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #2E7D6B); transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1); }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12.5px; }
@@ -277,13 +354,13 @@
     .overlap-row.selected { background: #EDF5F2; }
     .text-right { text-align: right; }
 
-    .site-footer { margin-top: 30px; padding-top: 15px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--ink-muted); }
+    .site-footer { margin-top: 30px; padding-top: 15px; border-top: 1px solid rgba(211, 201, 184, 0.85); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--ink-muted); }
     .link-btn { background: none; border: none; padding: 0; font: inherit; color: var(--ink-muted); text-decoration: underline; cursor: pointer; }
     .link-btn:hover { color: var(--ink); }
 
-    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(23, 33, 30, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .modal { width: 100%; max-width: 520px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 14px; }
-    .toast { position: fixed; bottom: 20px; right: 20px; z-index: 70; background: var(--ink); color: #FFFFFF; padding: 10px 16px; border-radius: 10px; font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow-lg); }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(23, 33, 30, 0.5); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 16px; animation: backdropFade 180ms ease-out; }
+    .modal { width: 100%; max-width: 520px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 14px; animation: modalPop 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .toast { position: fixed; bottom: 20px; right: 20px; z-index: 70; background: var(--ink); color: #FFFFFF; padding: 10px 16px; border-radius: 10px; font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow-lg); animation: toastSlide 220ms cubic-bezier(0.22, 1, 0.36, 1); }
 
     /* Google-style Flight Status Card Modal */
     .gflight-modal {
@@ -291,6 +368,7 @@
       background: #FFFFFF; border: 1px solid #dadce0; border-radius: 16px;
       box-shadow: 0 12px 36px rgba(32, 33, 36, 0.24); padding: 0; color: #202124;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      animation: modalPop 220ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .gflight-head {
       padding: 13px 22px; background: #f8f9fa; border-bottom: 1px solid #e8eaed;
@@ -361,10 +439,54 @@
       background: var(--surface); border: 1px solid var(--idea-border); border-radius: 8px;
       padding: 6px 10px; font-size: 12.5px;
     }
+    .ref-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--idea-border); color: var(--idea-ink);
+      font-size: 12px; font-weight: 600; max-width: 100%;
+    }
+    .ref-chip a { color: var(--idea-ink); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ref-chip a:hover { text-decoration: underline; }
+    .ref-chip button {
+      border: none; background: transparent; color: var(--ink-muted); cursor: pointer;
+      padding: 0 2px; font-size: 13px; line-height: 1; font-family: inherit;
+    }
+    .ref-chip button:hover { color: var(--error); }
 
-    .fade-in { animation: fadeIn 170ms ease-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-    @media print { .no-print { display: none !important; } body { background: #FFFFFF; } .card { box-shadow: none; break-inside: avoid; } }
+    /* Pure-CSS Subtle Animations */
+    .fade-in { animation: fadeIn 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+    #tabContent .grid-2 > .card,
+    #tabContent .grid-2-xl > .card,
+    #tabContent .grid-3 > .card {
+      animation: kpiEnter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #tabContent .grid-2 > .card:nth-child(1), #tabContent .grid-2-xl > .card:nth-child(1), #tabContent .grid-3 > .card:nth-child(1) { animation-delay: 0ms; }
+    #tabContent .grid-2 > .card:nth-child(2), #tabContent .grid-2-xl > .card:nth-child(2), #tabContent .grid-3 > .card:nth-child(2) { animation-delay: 45ms; }
+    #tabContent .grid-2 > .card:nth-child(3), #tabContent .grid-2-xl > .card:nth-child(3), #tabContent .grid-3 > .card:nth-child(3) { animation-delay: 90ms; }
+    #tabContent .grid-2 > .card:nth-child(4), #tabContent .grid-2-xl > .card:nth-child(4), #tabContent .grid-3 > .card:nth-child(4) { animation-delay: 135ms; }
+    #tabContent .grid-2 > .card:nth-child(5), #tabContent .grid-2-xl > .card:nth-child(5), #tabContent .grid-3 > .card:nth-child(5) { animation-delay: 180ms; }
+    #tabContent .grid-2 > .card:nth-child(6), #tabContent .grid-2-xl > .card:nth-child(6), #tabContent .grid-3 > .card:nth-child(6) { animation-delay: 225ms; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes heroEnter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes kpiEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes heroDrift { from { transform: scale(1.0) translate3d(0, 0, 0); } to { transform: scale(1.06) translate3d(-1.2%, -0.8%, 0); } }
+    @keyframes backdropFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes modalPop { from { opacity: 0; transform: scale(0.97) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes toastSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+      body::before, body::after, .hero-banner::before, .hero-banner::after { display: none !important; }
+      .hero-banner { background: #FFFFFF !important; color: #17211E !important; box-shadow: none !important; border: 1px solid #D3C9B8 !important; padding: 14px 18px !important; }
+      .hero-banner .eyebrow { color: #5C6863 !important; }
+      .hero-banner h1 { color: #17211E !important; text-shadow: none !important; }
+      .hero-banner .header-meta, .hero-banner .header-meta strong, .hero-banner .pill { color: #17211E !important; background: #FFFFFF !important; border-color: #D3C9B8 !important; }
+      .card, .kpi-card { background: #FFFFFF !important; box-shadow: none !important; backdrop-filter: none !important; break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
@@ -381,19 +503,21 @@
     </div>
 
     <header class="site-header">
-      <div class="header-top">
-        <div>
-          <div class="eyebrow">Family Travel Compendium · YWG → YVR → NRT → SGN</div>
-          <h1>Vietnam 2027 · Family Trip</h1>
-          <div class="header-meta">
-            <span><strong>Tue, Mar 23 – Wed, Apr 14, 2027</strong> (22 days · 20 nights in Vietnam)</span>
-            <span id="countdownBadge" class="pill tabular"></span>
+      <div class="hero-banner">
+        <div class="header-top">
+          <div>
+            <div class="eyebrow">Family Travel Compendium · YWG → YVR → NRT → SGN</div>
+            <h1>Vietnam 2027 · Family Trip</h1>
+            <div class="header-meta">
+              <span><strong>Tue, Mar 23 – Wed, Apr 14, 2027</strong> (22 days · 20 nights in Vietnam)</span>
+              <span id="countdownBadge" class="pill tabular"></span>
+            </div>
           </div>
-        </div>
-        <div class="btn-row no-print">
-          <button id="openShareBtn" class="btn btn-primary">Share Link with Family</button>
-          <button id="copySummaryBtn" class="btn">Copy Text Summary</button>
-          <button id="printBtn" class="btn">Print / PDF</button>
+          <div class="btn-row no-print">
+            <button id="openShareBtn" class="btn btn-primary">Share Link with Family</button>
+            <button id="copySummaryBtn" class="btn">Copy Text Summary</button>
+            <button id="printBtn" class="btn">Print / PDF</button>
+          </div>
         </div>
       </div>
 
@@ -654,16 +778,16 @@
       ],
       boardingPasses: [],
       ideas: [
-        { id: "idea-1", category: "places", title: "War Remnants Museum & Central Post Office", city: "Ho Chi Minh City", area: "District 1", bestTime: "Morning", price: "40,000 VND (~CA$2.20) museum · Post Office free · Minh free", sourceUrl: "", mapQuery: "Central Post Office Ho Chi Minh City", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Easy flat strolling nearby at Book Street (Nguyen Van Binh) and shaded parks." },
-        { id: "idea-2", category: "places", title: "Imperial City (Citadel) & Thien Mu Pagoda", city: "Hue", area: "Perfume River", bestTime: "Early morning", price: "200,000 VND (~CA$11) Citadel · Pagoda free · kids under 7 free", sourceUrl: "", mapQuery: "Imperial City Hue Vietnam", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Go before midday heat; wide courtyards for exploring with Minh." },
-        { id: "idea-3", category: "places", title: "Hoi An Ancient Town & Japanese Covered Bridge", city: "Hoi An", area: "Old Town", bestTime: "Late afternoon & evening", price: "120,000 VND (~CA$6.50) Old Town pass (5 sights) · kids free", sourceUrl: "", mapQuery: "Hoi An Ancient Town Vietnam", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Pedestrian-friendly streets — lanterns light up around sunset." },
-        { id: "idea-4", category: "places", title: "Marble Mountains & My Khe Beach", city: "Da Nang", area: "Coastal strip", bestTime: "Morning / late afternoon", price: "40,000 VND (~CA$2.20) entry + 15k VND lift · Beach free", sourceUrl: "", mapQuery: "My Khe Beach Da Nang Vietnam", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Relaxed beach time; elevator available at Marble Mountains." },
-        { id: "idea-5", category: "restaurants", title: "Pho Hoa Pasteur", city: "Ho Chi Minh City", area: "District 3", bestTime: "Breakfast or lunch", price: "~95,000–120,000 VND (~CA$5–$6.50) / bowl", sourceUrl: "", mapQuery: "Pho Hoa Pasteur Ho Chi Minh City", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Classic Saigon pho spot with spacious indoor seating." },
-        { id: "idea-6", category: "restaurants", title: "Banh Mi Huynh Hoa", city: "Ho Chi Minh City", area: "District 1", bestTime: "Afternoon snack (takeaway)", price: "~68,000–75,000 VND (~CA$4) / huge sandwich (great to split)", sourceUrl: "", mapQuery: "Banh Mi Huynh Hoa Ho Chi Minh City", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Famous generously filled banh mi — best grabbed to share." },
-        { id: "idea-7", category: "restaurants", title: "Banh Mi Phuong / Madam Khanh", city: "Hoi An", area: "Old Town", bestTime: "Lunch", price: "~30,000–45,000 VND (~CA$1.75–$2.50) / sandwich", sourceUrl: "", mapQuery: "Banh Mi Phuong Hoi An", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Iconic Hoi An banh mi stops, easy to split with family." },
-        { id: "idea-8", category: "things", title: "Lantern Boat Ride on Thu Bon River", city: "Hoi An", area: "Old Town Riverfront", bestTime: "Sunset / evening", price: "~170,000–215,000 VND (~CA$9–$12) / private boat (up to 4)", sourceUrl: "", mapQuery: "Thu Bon River Lantern Boats Hoi An", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Short calm boat ride floating paper lanterns on the water." },
-        { id: "idea-9", category: "things", title: "Saigon Waterbus / Sunset River Ride", city: "Ho Chi Minh City", area: "Bach Dang Wharf (D1)", bestTime: "Late afternoon", price: "15,000 VND (~CA$0.85) / one-way · Minh free", sourceUrl: "", mapQuery: "Bach Dang Wharf Saigon Waterbus", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Cool breezy river view — fun and easy with a baby carrier." },
-        { id: "idea-10", category: "things", title: "Vietnamese Coffee & Egg Coffee Cafe Hop", city: "Ho Chi Minh City", area: "District 1", bestTime: "During Minh's nap time", price: "~45,000–75,000 VND (~CA$2.50–$4) / drink", sourceUrl: "", mapQuery: "Egg Coffee District 1 Ho Chi Minh City", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Duck into air-conditioned cafes during peak afternoon heat." }
+        { id: "idea-1", category: "places", title: "War Remnants Museum & Central Post Office", city: "Ho Chi Minh City", area: "District 1", bestTime: "Morning", price: "40,000 VND (~CA$2.20) museum · Post Office free · Minh free", sourceUrl: "", references: [{ label: "Wikipedia (Museum)", url: "https://en.wikipedia.org/wiki/War_Remnants_Museum" }, { label: "Wikipedia (Post Office)", url: "https://en.wikipedia.org/wiki/Saigon_Central_Post_Office" }], mapQuery: "Central Post Office Ho Chi Minh City", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Easy flat strolling nearby at Book Street (Nguyen Van Binh) and shaded parks." },
+        { id: "idea-2", category: "places", title: "Imperial City (Citadel) & Thien Mu Pagoda", city: "Hue", area: "Perfume River", bestTime: "Early morning", price: "200,000 VND (~CA$11) Citadel · Pagoda free · kids under 7 free", sourceUrl: "", references: [{ label: "Wikipedia", url: "https://en.wikipedia.org/wiki/Imperial_City,_Hu%E1%BA%BF" }, { label: "Wikivoyage Hue", url: "https://en.wikivoyage.org/wiki/Hu%E1%BA%BF" }], mapQuery: "Imperial City Hue Vietnam", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Go before midday heat; wide courtyards for exploring with Minh." },
+        { id: "idea-3", category: "places", title: "Hoi An Ancient Town & Japanese Covered Bridge", city: "Hoi An", area: "Old Town", bestTime: "Late afternoon & evening", price: "120,000 VND (~CA$6.50) Old Town pass (5 sights) · kids free", sourceUrl: "", references: [{ label: "Wikipedia", url: "https://en.wikipedia.org/wiki/H%E1%BB%99i_An" }, { label: "Wikivoyage Hoi An", url: "https://en.wikivoyage.org/wiki/Hoi_An" }], mapQuery: "Hoi An Ancient Town Vietnam", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Pedestrian-friendly streets — lanterns light up around sunset." },
+        { id: "idea-4", category: "places", title: "Marble Mountains & My Khe Beach", city: "Da Nang", area: "Coastal strip", bestTime: "Morning / late afternoon", price: "40,000 VND (~CA$2.20) entry + 15k VND lift · Beach free", sourceUrl: "", references: [{ label: "Wikipedia", url: "https://en.wikipedia.org/wiki/Marble_Mountains_(Vietnam)" }, { label: "Wikivoyage Da Nang", url: "https://en.wikivoyage.org/wiki/Da_Nang" }], mapQuery: "My Khe Beach Da Nang Vietnam", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Relaxed beach time; elevator available at Marble Mountains." },
+        { id: "idea-5", category: "restaurants", title: "Pho Hoa Pasteur", city: "Ho Chi Minh City", area: "District 3", bestTime: "Breakfast or lunch", price: "~95,000–120,000 VND (~CA$5–$6.50) / bowl", sourceUrl: "", references: [{ label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Pho+Hoa+Pasteur+Ho+Chi+Minh+City" }, { label: "Wikivoyage HCMC", url: "https://en.wikivoyage.org/wiki/Ho_Chi_Minh_City" }], mapQuery: "Pho Hoa Pasteur Ho Chi Minh City", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Classic Saigon pho spot with spacious indoor seating." },
+        { id: "idea-6", category: "restaurants", title: "Banh Mi Huynh Hoa", city: "Ho Chi Minh City", area: "District 1", bestTime: "Afternoon snack (takeaway)", price: "~68,000–75,000 VND (~CA$4) / huge sandwich (great to split)", sourceUrl: "", references: [{ label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Banh+Mi+Huynh+Hoa+Ho+Chi+Minh+City" }], mapQuery: "Banh Mi Huynh Hoa Ho Chi Minh City", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Famous generously filled banh mi — best grabbed to share." },
+        { id: "idea-7", category: "restaurants", title: "Banh Mi Phuong / Madam Khanh", city: "Hoi An", area: "Old Town", bestTime: "Lunch", price: "~30,000–45,000 VND (~CA$1.75–$2.50) / sandwich", sourceUrl: "", references: [{ label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Banh+Mi+Phuong+Hoi+An" }], mapQuery: "Banh Mi Phuong Hoi An", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Iconic Hoi An banh mi stops, easy to split with family." },
+        { id: "idea-8", category: "things", title: "Lantern Boat Ride on Thu Bon River", city: "Hoi An", area: "Old Town Riverfront", bestTime: "Sunset / evening", price: "~170,000–215,000 VND (~CA$9–$12) / private boat (up to 4)", sourceUrl: "", references: [{ label: "Wikivoyage Hoi An", url: "https://en.wikivoyage.org/wiki/Hoi_An" }, { label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Thu+Bon+River+Lantern+Boat+Hoi+An" }], mapQuery: "Thu Bon River Lantern Boats Hoi An", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Short calm boat ride floating paper lanterns on the water." },
+        { id: "idea-9", category: "things", title: "Saigon Waterbus / Sunset River Ride", city: "Ho Chi Minh City", area: "Bach Dang Wharf (D1)", bestTime: "Late afternoon", price: "15,000 VND (~CA$0.85) / one-way · Minh free", sourceUrl: "", references: [{ label: "Official Site", url: "https://saigonwaterbus.com/" }, { label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Saigon+Waterbus+Ho+Chi+Minh+City" }], mapQuery: "Bach Dang Wharf Saigon Waterbus", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Cool breezy river view — fun and easy with a baby carrier." },
+        { id: "idea-10", category: "things", title: "Vietnamese Coffee & Egg Coffee Cafe Hop", city: "Ho Chi Minh City", area: "District 1", bestTime: "During Minh's nap time", price: "~45,000–75,000 VND (~CA$2.50–$4) / drink", sourceUrl: "", references: [{ label: "Wikipedia (Egg Coffee)", url: "https://en.wikipedia.org/wiki/Egg_coffee" }, { label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Egg+Coffee+District+1+Ho+Chi+Minh+City" }], mapQuery: "Egg Coffee District 1 Ho Chi Minh City", people: ["namgiao", "carly", "minh", "paula"], kidFriendly: true, notes: "Duck into air-conditioned cafes during peak afternoon heat." }
       ],
       packing: [
         { id: "p1-namgiao", cat: "Documents & Tech", item: "Passport (valid past Oct 2027)", packed: false, people: ["namgiao"] },
@@ -891,6 +1015,19 @@
         const def = DEFAULT_STATE.ideas.find(x => x.id === idea.id);
         if (!idea.price && def && def.price) idea.price = def.price;
         if (idea.sourceUrl === undefined) idea.sourceUrl = "";
+        let refs = Array.isArray(idea.references)
+          ? idea.references.filter(r => r && isSafeHttpUrl(r.url)).map(r => ({ label: String(r.label || "Reference").trim() || "Reference", url: r.url }))
+          : [];
+        if (idea.sourceUrl && isSafeHttpUrl(idea.sourceUrl)) {
+          const normSrc = idea.sourceUrl.toLowerCase().replace(/\/+$/, "");
+          if (!refs.some(r => r.url.toLowerCase().replace(/\/+$/, "") === normSrc)) {
+            refs.unshift({ label: isVideoUrl(idea.sourceUrl) ? "Watch Video" : "Source Link", url: idea.sourceUrl });
+          }
+        }
+        if (!refs.length && def && Array.isArray(def.references)) {
+          refs = def.references.filter(r => r && isSafeHttpUrl(r.url)).map(r => ({ label: r.label, url: r.url }));
+        }
+        idea.references = dedupeRefs(refs);
       });
       state.travelers.forEach((t, i) => { if (t.colorIdx === undefined) t.colorIdx = i; if (!t.short) t.short = t.name.split(" ")[0]; });
       const validIds = new Set(allPersonIds());
@@ -2133,6 +2270,277 @@
       return { ...inferred, fromLive };
     }
 
+
+    function stripDiacritics(s) {
+      return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, m => m === "đ" ? "d" : "D");
+    }
+    function looksLikeUrl(raw) {
+      const s = String(raw || "").trim();
+      if (!s || /\s/.test(s)) return false;
+      if (/^(https?:\/\/|www\.)/i.test(s)) return true;
+      return /^[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|org|net|vn|jp|ca|co|io|me|be|tv|travel|gov|edu|info|uk|au|app|dev|site)(\/.*|\?.*|#.*)?$/i.test(s);
+    }
+    function dedupeRefs(list) {
+      const out = [], seen = new Set();
+      (Array.isArray(list) ? list : []).forEach(r => {
+        if (!r || !r.url || !isSafeHttpUrl(r.url)) return;
+        const key = String(r.url).trim().toLowerCase().replace(/\/+$/, "");
+        if (seen.has(key)) return;
+        seen.add(key);
+        let lbl = String(r.label || "").trim();
+        if (!lbl) {
+          try { lbl = new URL(r.url).hostname.replace(/^www\./i, ""); } catch (e) { lbl = "Reference"; }
+        }
+        out.push({ label: lbl, url: r.url.trim() });
+      });
+      return out.slice(0, 4);
+    }
+    function refIconFor(ref) {
+      const url = String(ref?.url || ""), lbl = String(ref?.label || "").toLowerCase();
+      if (isVideoUrl(url) || /video|youtube|tiktok|vimeo/.test(lbl)) return "▶";
+      if (/wikipedia\.org/i.test(url) || lbl.includes("wikipedia")) return "📚";
+      if (/wikivoyage\.org/i.test(url) || lbl.includes("wikivoyage")) return "📖";
+      if (/tripadvisor\./i.test(url) || lbl.includes("tripadvisor")) return "🧭";
+      if (/official/i.test(lbl) || (isSafeHttpUrl(url) && !/search\?q=|google\./i.test(url))) return "🌐";
+      return "🔗";
+    }
+    function normalizeVietnamCity(rawCity, fallbackText = "") {
+      const hay = stripDiacritics(`${rawCity || ""} ${fallbackText || ""}`).toLowerCase();
+      if (/ho chi minh|saigon|hcmc|ben thanh|district 1|district 3|cu chi/.test(hay)) return "Ho Chi Minh City";
+      if (/hoi an|thu bon|an bang|cua dai|cam thanh|bay mau/.test(hay)) return "Hoi An";
+      if (/da nang|danang|my khe|marble mountain|ba na|dragon bridge|son tra|linh ung/.test(hay)) return "Da Nang";
+      if (/\bhue\b|perfume river|imperial city|hai van|thien mu/.test(hay)) return "Hue";
+      if (/hanoi|ha noi|hoan kiem|old quarter|train street/.test(hay)) return "Hanoi";
+      if (/phu quoc|hon thom|sunset town/.test(hay)) return "Phu Quoc";
+      if (/nha trang/.test(hay)) return "Nha Trang";
+      if (/da lat|dalat/.test(hay)) return "Da Lat";
+      if (/ninh binh|trang an|tam coc/.test(hay)) return "Ninh Binh";
+      if (/ha long|halong|lan ha|bai tu long/.test(hay)) return "Ha Long";
+      if (/mekong|my tho|ben tre|can tho|cai be/.test(hay)) return "Mekong Delta";
+      if (/tokyo|narita|shinjuku|shibuya|asakusa|ueno/.test(hay)) return "Tokyo";
+      return String(rawCity || "").replace(/^Thanh pho\s+|^Thành phố\s+/i, "").trim() || "Vietnam";
+    }
+
+    const VIETNAM_IDEA_KB = [
+      { match: /pizza\s*4p/i, title: "Pizza 4P's", category: "restaurants", city: "Ho Chi Minh City", area: "Ben Thanh / D1", bestTime: "Lunch or dinner (book ahead!)", price: "~250,000–450,000 VND (~CA$14–$25) / person", kidFriendly: true, notes: "Beloved Japanese-Italian pizza chain with house-made burrata — great AC, high chairs, and easy family dining.", references: [{ label: "Official Site", url: "https://pizza4ps.com/" }, { label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Pizza+4P%27s+Ben+Thanh+Ho+Chi+Minh+City" }] },
+      { match: /cu\s*chi/i, title: "Cu Chi Tunnels", category: "things", city: "Ho Chi Minh City", area: "Cu Chi District", bestTime: "Early morning (beat heat)", price: "125,000 VND (~CA$7) entry · Half-day tours ~CA$22–$45 / person", kidFriendly: false, notes: "Historic underground tunnel network ~1.5–2 hr from District 1. Narrow tunnels and bumpy bus ride — bring a baby carrier if visiting with Minh (not stroller-friendly).", references: [{ label: "Wikipedia", url: "https://en.wikipedia.org/wiki/C%E1%BB%A7_Chi_tunnels" }, { label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Cu+Chi+Tunnels+Ho+Chi+Minh+City" }] },
+      { match: /mekong\s*delta|my\s*tho|ben\s*tre|cai\s*be/i, title: "Mekong Delta Day Trip", category: "things", city: "Ho Chi Minh City", area: "My Tho / Ben Tre", bestTime: "Morning departure", price: "~CA$25–$65 / person (small-group or private boat tour)", kidFriendly: true, notes: "Shaded river boats, coconut candy workshops, and tropical fruit stops. A private car makes naps easy for Minh.", references: [{ label: "Wikipedia", url: "https://en.wikipedia.org/wiki/Mekong_Delta" }, { label: "Wikivoyage", url: "https://en.wikivoyage.org/wiki/Mekong_Delta" }] },
+      { match: /ben\s*thanh\s*market|\bben\s*thanh\b/i, title: "Ben Thanh Market", category: "places", city: "Ho Chi Minh City", area: "District 1", bestTime: "Morning (before peak heat)", price: "Free to browse · Food ~40,000–100,000 VND (~CA$2–$5.50)", kidFriendly: true, notes: "Iconic Saigon indoor market for coffee, fruit, and souvenirs. Warm inside and narrow aisles — carrier beats stroller.", references: [{ label: "Wikipedia", url: "https://en.wikipedia.org/wiki/B%E1%BA%BFn_Th%C3%A0nh_Market" }, { label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Ben+Thanh+Market+Ho+Chi+Minh+City" }] },
+      { match: /independence\s*palace|reunification\s*palace/i, title: "Independence Palace (Reunification Palace)", category: "places", city: "Ho Chi Minh City", area: "District 1", bestTime: "Morning", price: "40,000 VND (~CA$2.20) entry · Grounds + palace 65k VND", kidFriendly: true, notes: "Spacious shady grounds and breezy historic halls right in District 1 — easy walk with a stroller.", references: [{ label: "Official Site", url: "https://www.dinhdoclap.gov.vn/en/" }, { label: "Wikipedia", url: "https://en.wikipedia.org/wiki/Independence_Palace" }] },
+      { match: /landmark\s*81/i, title: "Landmark 81 SkyView & Park", category: "places", city: "Ho Chi Minh City", area: "Binh Thanh", bestTime: "Late afternoon / sunset", price: "Park & mall free · SkyView deck ~810,000 VND (~CA$44) adult", kidFriendly: true, notes: "Vietnam's tallest skyscraper with a huge riverside park and air-conditioned mall below — great rainy-day option.", references: [{ label: "Wikipedia", url: "https://en.wikipedia.org/wiki/Landmark_81" }, { label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Landmark+81+Ho+Chi+Minh+City" }] },
+      { match: /bitexco|saigon\s*skydeck/i, title: "Bitexco Financial Tower (Saigon Skydeck)", category: "places", city: "Ho Chi Minh City", area: "District 1", bestTime: "Sunset", price: "240,000 VND (~CA$13) adult · Kids under 4 free", kidFriendly: true, notes: "49th-floor panoramic views right in central District 1 — quick indoor stop with elevators.", references: [{ label: "Official Site", url: "https://saigonskydeck.com/" }, { label: "Wikipedia", url: "https://en.wikipedia.org/wiki/Bitexco_Financial_Tower" }] },
+      { match: /banh\s*xeo\s*46a/i, title: "Banh Xeo 46A", category: "restaurants", city: "Ho Chi Minh City", area: "District 3", bestTime: "Late lunch or early dinner", price: "~120,000–160,000 VND (~CA$6.50–$9) / giant crispy crepe", kidFriendly: true, notes: "Famous crispy Saigon banh xeo wrapped in fresh herbs — one huge crepe easily feeds two.", references: [{ label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Banh+Xeo+46A+Ho+Chi+Minh+City" }] },
+      { match: /ba\s*na\s*hills|golden\s*bridge/i, title: "Ba Na Hills & Golden Bridge", category: "places", city: "Da Nang", area: "Hoa Vang Hills", bestTime: "Early morning (arrive at opening)", price: "~900,000–1,000,000 VND (~CA$50–$55) cable car + park · Infants free", kidFriendly: true, notes: "Scenic mountain cable car to the Golden Bridge and cool hilltop village. Pack a light layer for the higher elevation.", references: [{ label: "Official Site", url: "https://banahills.sunworld.vn/en/" }, { label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Ba+Na+Hills+Da+Nang" }] },
+      { match: /dragon\s*bridge/i, title: "Dragon Bridge Fire & Water Show", category: "things", city: "Da Nang", area: "Han River", bestTime: "Sat & Sun 9:00 PM", price: "Free", kidFriendly: true, notes: "Iconic bridge breathes fire and water every Saturday & Sunday night at 9 PM — watch from the riverside promenade.", references: [{ label: "Wikipedia", url: "https://en.wikipedia.org/wiki/Dragon_Bridge_(Da_Nang)" }, { label: "Wikivoyage Da Nang", url: "https://en.wikivoyage.org/wiki/Da_Nang" }] },
+      { match: /son\s*tra|lady\s*buddha|linh\s*ung/i, title: "Linh Ung Pagoda (Lady Buddha) & Son Tra", category: "places", city: "Da Nang", area: "Son Tra Peninsula", bestTime: "Morning or late afternoon", price: "Free entry", kidFriendly: true, notes: "Towering 67m seaside statue with sweeping views over Da Nang bay — calm courtyard stroll with plenty of shade.", references: [{ label: "Wikivoyage Da Nang", url: "https://en.wikivoyage.org/wiki/Da_Nang" }, { label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Linh+Ung+Pagoda+Da+Nang" }] },
+      { match: /basket\s*boat|bay\s*mau|cam\s*thanh/i, title: "Cam Thanh Coconut Basket Boat Ride", category: "things", city: "Hoi An", area: "Bay Mau Coconut Forest", bestTime: "Morning (cooler)", price: "~150,000–250,000 VND (~CA$8–$14) / boat (2 adults)", kidFriendly: true, notes: "Gentle paddling through shady water-coconut palms — ask the rower for a calm cruise with Minh (skip the spinning).", references: [{ label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Cam+Thanh+Coconut+Basket+Boat+Hoi+An" }, { label: "Wikivoyage Hoi An", url: "https://en.wikivoyage.org/wiki/H%E1%BB%99i_An" }] },
+      { match: /hoi\s*an.*cooking|cooking.*hoi\s*an/i, title: "Hoi An Market & Cooking Class", category: "things", city: "Hoi An", area: "Old Town / Tra Que", bestTime: "Morning class (includes lunch)", price: "~700,000–1,000,000 VND (~CA$38–$55) / person", kidFriendly: true, notes: "Hands-on Vietnamese cooking with fresh herbs — many family-run classes welcome toddlers/infants with space to relax.", references: [{ label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Cooking+Class+Hoi+An" }, { label: "Wikivoyage Hoi An", url: "https://en.wikivoyage.org/wiki/H%E1%BB%99i_An" }] },
+      { match: /an\s*bang/i, title: "An Bang Beach", category: "places", city: "Hoi An", area: "Coastal strip", bestTime: "Morning or late afternoon", price: "Free beach access · Loungers ~50k VND or free with drink", kidFriendly: true, notes: "Relaxed sandy beach 10 min from Old Town with shady seaside cafes and calm morning water.", references: [{ label: "Wikivoyage Hoi An", url: "https://en.wikivoyage.org/wiki/H%E1%BB%99i_An" }, { label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=An+Bang+Beach+Hoi+An" }] },
+      { match: /hoi\s*an\s*memories/i, title: "Hoi An Memories Outdoor Show", category: "things", city: "Hoi An", area: "Hoi An Impression Island", bestTime: "Evening (8:00 PM show)", price: "~600,000–1,200,000 VND (~CA$33–$66) / ticket · Kids under 1m free", kidFriendly: true, notes: "Spectacular open-air heritage performance with music and lanterns — bring light ear protection for little ears.", references: [{ label: "Official Site", url: "https://hoianmemoriesland.com/" }, { label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Hoi+An+Memories+Show" }] },
+      { match: /ha\s*long|halong|lan\s*ha/i, title: "Ha Long Bay Scenic Cruise", category: "things", city: "Ha Long", area: "Bay / Tuan Chau", bestTime: "Day cruise or 1-night boat", price: "Day cruise ~CA$55–$110 · Overnight ~CA$150–$280+ / person", kidFriendly: true, notes: "Emerald limestone karsts and calm sheltered water — look for newer family cabins with railings and AC.", references: [{ label: "Wikipedia", url: "https://en.wikipedia.org/wiki/H%E1%BA%A1_Long_Bay" }, { label: "Wikivoyage", url: "https://en.wikivoyage.org/wiki/Ha_Long_Bay" }] },
+      { match: /ninh\s*binh|trang\s*an|tam\s*coc/i, title: "Ninh Binh (Trang An / Tam Coc Boat Tour)", category: "things", city: "Ninh Binh", area: "Trang An Landscape", bestTime: "Early morning", price: "250,000 VND (~CA$14) Trang An boat ticket · Private tour ~CA$55–$90", kidFriendly: true, notes: "Serene 2-hour rowboat ride past karst cliffs, caves, and riverside temples — peaceful and shaded under an umbrella.", references: [{ label: "Wikipedia", url: "https://en.wikipedia.org/wiki/Tr%C3%A0ng_An_Scenic_Landscape_Complex" }, { label: "Wikivoyage", url: "https://en.wikivoyage.org/wiki/Ninh_Binh" }] },
+      { match: /water\s*puppet|thang\s*long.*puppet|hoan\s*kiem/i, title: "Hoan Kiem Lake & Water Puppet Show", category: "things", city: "Hanoi", area: "Old Quarter", bestTime: "Late afternoon walk + 5:20 PM show", price: "Lake free · Puppet show 100,000–200,000 VND (~CA$5.50–$11)", kidFriendly: true, notes: "Flat lakeside stroll (pedestrian-only on weekends) paired with the classic 50-minute Thang Long Water Puppet Theatre.", references: [{ label: "Wikipedia", url: "https://en.wikipedia.org/wiki/Ho%C3%A0n_Ki%E1%BA%BFm_Lake" }, { label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Thang+Long+Water+Puppet+Theatre+Hanoi" }] },
+      { match: /train\s*street/i, title: "Hanoi Train Street", category: "places", city: "Hanoi", area: "Old Quarter", bestTime: "Scheduled train pass times", price: "Free to visit (buy a ~40k–70k VND coffee at a trackside cafe)", kidFriendly: false, notes: "Famous narrow alley where trains pass right past cafes. Tight space and loud horn — use extreme caution with little ones.", references: [{ label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Hanoi+Train+Street" }, { label: "Wikivoyage Hanoi", url: "https://en.wikivoyage.org/wiki/Hanoi" }] },
+      { match: /phu\s*quoc.*cable|hon\s*thom|sunset\s*town/i, title: "Hon Thom Cable Car & Sunset Town", category: "things", city: "Phu Quoc", area: "An Thoi (South)", bestTime: "Afternoon to sunset", price: "~650,000–750,000 VND (~CA$36–$41) round-trip + waterpark", kidFriendly: true, notes: "World's longest sea-crossing cable car with sweeping island views — smooth stroller access at stations.", references: [{ label: "Official Site", url: "https://honthom.sunworld.vn/en/" }, { label: "Wikivoyage", url: "https://en.wikivoyage.org/wiki/Phu_Quoc" }] },
+      { match: /vinwonders|vinpearl\s*safari/i, title: "VinWonders / Vinpearl Safari Phu Quoc", category: "things", city: "Phu Quoc", area: "Ganh Dau (North)", bestTime: "Morning opening", price: "~650,000–950,000 VND (~CA$36–$52) adult · Kids under 1m free", kidFriendly: true, notes: "Huge aquarium, gentle safari tram, and shaded play zones — very easy half-day with young kids.", references: [{ label: "Official Site", url: "https://vinwonders.com/en/" }, { label: "TripAdvisor", url: "https://www.tripadvisor.com/Search?q=Vinpearl+Safari+Phu+Quoc" }] }
+    ];
+
+    function matchIdeaKB(raw) {
+      const hay = stripDiacritics(raw).toLowerCase();
+      return VIETNAM_IDEA_KB.find(entry => entry.match.test(hay)) || null;
+    }
+
+    function cleanSearchQuery(raw) {
+      return String(raw || "")
+        .replace(/\b(half[\s-]?day|full[\s-]?day|day\s*trip|private\s*tour|guided\s*tour|group\s*tour|family\s*visit|must[\s-]?try|check\s*out|maybe|idea)\b/gi, " ")
+        .replace(/\bfrom\s+(ho chi minh city|ho chi minh|hcmc|saigon|da nang|hoi an|hanoi|hue|phu quoc|tokyo)\b/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function isRelevantWikiResult(pageTitle, extract, query) {
+      const normTitle = stripDiacritics(pageTitle).toLowerCase();
+      const normExtract = stripDiacritics(extract || "").toLowerCase();
+      if (!normTitle || /\(disambiguation\)/.test(normTitle) || /may refer to:/.test(normExtract)) return false;
+      const genericOnly = new Set(["pizza", "tunnel", "coffee", "tea", "beach", "market", "restaurant", "noodle", "soup", "street food", "night market", "tour", "food", "park", "temple", "museum", "boat", "train", "bridge"]);
+      if (genericOnly.has(normTitle.trim())) return false;
+      const stop = new Set(["the","and","for","from","with","near","in","on","at","of","to","a","an","tour","trip","half","full","day","city","vietnam","visit","best","good","nice","try","spot","place","restaurant","cafe","bar","hotel","show","ride","walk","guide","view","street","market","night"]);
+      const allToks = stripDiacritics(query).toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !stop.has(w));
+      const geo = new Set(["ho","chi","minh","hcmc","saigon","hoi","an","da","nang","hanoi","ha","noi","hue","phu","quoc","dalat","lat","ninh","binh","long","tokyo"]);
+      const nonGeo = allToks.filter(w => !geo.has(w));
+      const targetToks = nonGeo.length ? nonGeo : allToks;
+      if (!targetToks.length) return false;
+      const hits = targetToks.filter(t => normTitle.includes(t)).length;
+      if (targetToks.some(t => /\d/.test(t)) && targetToks.some(t => /\d/.test(t) && !normTitle.includes(t))) return false;
+      return hits >= Math.ceil(targetToks.length * 0.5) && hits >= 1;
+    }
+
+    async function lookupDescriptionLive(rawQuery, cityHint = "") {
+      const cleaned = cleanSearchQuery(rawQuery) || String(rawQuery || "").trim();
+      const osmQuery = cityHint && !stripDiacritics(cleaned).toLowerCase().includes(stripDiacritics(cityHint).toLowerCase())
+        ? `${cleaned} ${cityHint}` : cleaned;
+      const wikiQuery = cleaned.length < 4 && cityHint ? `${cleaned} ${cityHint}` : cleaned;
+      const wvQuery = cityHint || cleaned;
+
+      const osmUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(osmQuery)}&format=json&addressdetails=1&extratags=1&accept-language=en&limit=3`;
+      const wikiUrl = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(wikiQuery)}&gsrlimit=3&prop=extracts|info&exintro=1&explaintext=1&exsentences=2&inprop=url&format=json&origin=*`;
+      const wvUrl = `https://en.wikivoyage.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(wvQuery)}&gsrlimit=2&prop=info&inprop=url&format=json&origin=*`;
+
+      const [osmRes, wikiRes, wvRes] = await Promise.allSettled([
+        fetchJsonWithTimeout(osmUrl, 4500),
+        fetchJsonWithTimeout(wikiUrl, 4500),
+        fetchJsonWithTimeout(wvUrl, 4500)
+      ]);
+
+      let osm = null;
+      if (osmRes.status === "fulfilled" && Array.isArray(osmRes.value) && osmRes.value.length) {
+        const hit = osmRes.value.find(x => x.address && /vietnam|japan/i.test(`${x.address.country || ""} ${x.display_name || ""}`)) || osmRes.value[0];
+        if (hit) {
+          const a = hit.address || {}, ex = hit.extratags || {};
+          const rawCity = a.city || a.town || a.state_district || a.county || a.state || "";
+          const normCity = normalizeVietnamCity(rawCity, hit.display_name || osmQuery);
+          const website = ex.website && isSafeHttpUrl(ex.website) ? ex.website
+            : (ex["contact:website"] && isSafeHttpUrl(ex["contact:website"]) ? ex["contact:website"] : "");
+          osm = {
+            name: hit.name || (hit.display_name ? hit.display_name.split(",")[0].trim() : ""),
+            city: normCity,
+            area: a.suburb || a.neighbourhood || a.quarter || a.city_district || "",
+            cls: String(hit.class || "").toLowerCase(),
+            type: String(hit.type || "").toLowerCase(),
+            website,
+            openingHours: ex.opening_hours || "",
+            cuisine: ex.cuisine || ""
+          };
+        }
+      }
+
+      let wiki = null;
+      if (wikiRes.status === "fulfilled" && wikiRes.value?.query?.pages) {
+        const pages = Object.values(wikiRes.value.query.pages).sort((a, b) => (a.index || 99) - (b.index || 99));
+        for (const p of pages) {
+          if (p.fullurl && isSafeHttpUrl(p.fullurl) && isRelevantWikiResult(p.title, p.extract, cleaned)) {
+            wiki = { title: p.title, url: p.fullurl, extract: String(p.extract || "").replace(/\s+/g, " ").trim() };
+            break;
+          }
+        }
+      }
+
+      let wv = null;
+      if (wvRes.status === "fulfilled" && wvRes.value?.query?.pages) {
+        const pages = Object.values(wvRes.value.query.pages).sort((a, b) => (a.index || 99) - (b.index || 99));
+        const normTarget = stripDiacritics(cityHint || cleaned).toLowerCase();
+        const match = pages.find(p => p.fullurl && isSafeHttpUrl(p.fullurl) && (
+          stripDiacritics(p.title).toLowerCase().includes(normTarget.split(" ")[0]) || normTarget.includes(stripDiacritics(p.title).toLowerCase())
+        ));
+        if (match) wv = { label: `Wikivoyage ${match.title}`, url: match.fullurl };
+      }
+
+      return { osm, wiki, wv };
+    }
+
+    function toTitleCase(s) {
+      return String(s || "").trim().replace(/\s+/g, " ").replace(/\b([a-z])/g, m => m.toUpperCase());
+    }
+
+    async function extractIdeaFromInput(rawInput) {
+      const raw = String(rawInput || "").trim();
+      if (!raw) return null;
+
+      if (looksLikeUrl(raw)) {
+        const res = await extractIdeaFromUrl(raw);
+        if (!res) return null;
+        const kb = matchIdeaKB(`${res.title} ${res.notes}`);
+        const refs = [{ label: isVideoUrl(res.sourceUrl) ? "Watch Video" : (res.sourceLabel || "Source Link"), url: res.sourceUrl }];
+        if (kb && Array.isArray(kb.references)) kb.references.forEach(r => refs.push(r));
+        return {
+          ...res,
+          mode: "url",
+          kidFriendly: kb ? kb.kidFriendly : !/tunnel|nightclub|pub\b|bar\b|trek|train\s*street/i.test(stripDiacritics(`${res.title} ${res.notes}`)),
+          references: dedupeRefs(refs)
+        };
+      }
+
+      // Plain-English description mode
+      const kb = matchIdeaKB(raw);
+      const inferred = inferIdeaFields({ url: "", rawTitle: raw, description: raw, author: "", publisher: "", cityHint: kb?.city || "", sourceLabel: "Description" });
+      let live = { osm: null, wiki: null, wv: null };
+      try {
+        live = await lookupDescriptionLive(raw, kb?.city || (inferred.city !== "Vietnam" ? inferred.city : ""));
+      } catch (e) {}
+
+      const normRaw = stripDiacritics(raw).toLowerCase();
+      let category = kb?.category || "";
+      if (!category && live.osm) {
+        if (/restaurant|cafe|fast_food|bakery|bar|pub|food_court|ice_cream/.test(live.osm.type) || live.osm.cuisine) category = "restaurants";
+        else if (/tour|theme_park|water_park|viewpoint/.test(live.osm.type)) category = "things";
+      }
+      if (!category) category = inferred.category;
+
+      const city = kb?.city || (live.osm?.city && live.osm.city !== "Vietnam" ? live.osm.city : "") || inferred.city || "Vietnam";
+      const area = kb?.area || live.osm?.area || inferred.area || "";
+      let title = kb?.title || "";
+      if (!title) {
+        if (live.osm?.name && isRelevantWikiResult(live.osm.name, "", raw)) title = live.osm.name;
+        else if (live.wiki?.title) title = live.wiki.title;
+        else title = toTitleCase(cleanSearchQuery(raw) || raw).slice(0, 88);
+      }
+
+      let bestTime = kb?.bestTime || "";
+      if (!bestTime) {
+        if (/sunset/.test(normRaw)) bestTime = "Sunset / late afternoon";
+        else if (/sunrise|early morning/.test(normRaw)) bestTime = "Early morning";
+        else if (/morning/.test(normRaw)) bestTime = "Morning";
+        else if (/breakfast/.test(normRaw)) bestTime = "Breakfast";
+        else if (/lunch/.test(normRaw)) bestTime = "Lunch";
+        else if (/dinner/.test(normRaw)) bestTime = "Dinner";
+        else if (/night|evening/.test(normRaw)) bestTime = "Evening";
+        else if (live.osm?.openingHours) bestTime = `Open: ${live.osm.openingHours.slice(0, 42)}`;
+      }
+
+      const textPriceMatch = raw.match(/(?:CA\$|CAD\s*\$?|US\$|USD\s*\$?|\$)\s*\d+(?:\.\d{1,2})?(?:\s*[–-]\s*(?:CA\$|US\$|\$)?\d+(?:\.\d{1,2})?)?|\d[\d,.]*\s*(?:k\s*)?VND/i);
+      const price = kb?.price
+        || (textPriceMatch ? textPriceMatch[0].trim() : "")
+        || (/\bfree\b/i.test(raw) ? "Free" : inferred.price);
+
+      const osmMeta = live.osm ? [live.osm.cuisine ? `Cuisine: ${live.osm.cuisine.replace(/;/g, ", ")}` : "", live.osm.openingHours ? `Hours: ${live.osm.openingHours}` : ""].filter(Boolean).join(" · ") : "";
+      const wikiSnippet = live.wiki?.extract ? (live.wiki.extract.length > 180 ? live.wiki.extract.slice(0, 177).trim() + "…" : live.wiki.extract) : "";
+      const notes = kb?.notes || wikiSnippet || osmMeta || `Saved from description: ${raw}`;
+
+      const kidFriendly = kb
+        ? !!kb.kidFriendly
+        : !/tunnel|nightclub|\bbar\b|\bpub\b|trek|train\s*street/i.test(normRaw);
+
+      const refs = [];
+      if (live.osm?.website) refs.push({ label: "Official Site", url: live.osm.website });
+      if (kb && Array.isArray(kb.references)) kb.references.forEach(r => refs.push(r));
+      if (live.wiki) refs.push({ label: "Wikipedia", url: live.wiki.url });
+      if (live.wv) refs.push(live.wv);
+      const dedupedInitial = dedupeRefs(refs);
+      if (dedupedInitial.length < 2) {
+        const taQ = encodeURIComponent(`${title} ${city !== "Vietnam" ? city : "Vietnam"}`.trim());
+        refs.push({ label: "TripAdvisor", url: `https://www.tripadvisor.com/Search?q=${taQ}` });
+      }
+      const references = dedupeRefs(refs);
+      const fromLive = !!(live.osm || live.wiki || live.wv);
+      const sourceLabel = kb && fromLive ? "Curated Guide + Live Web" : kb ? "Vietnam Guide" : fromLive ? "Live Web Lookup" : "Smart Description";
+
+      return {
+        mode: "description",
+        sourceLabel,
+        fromLive,
+        title,
+        city,
+        area,
+        category,
+        price,
+        bestTime,
+        notes,
+        kidFriendly,
+        references,
+        sourceUrl: references[0]?.url || ""
+      };
+    }
+
     function renderIdeas(el) {
       const catMeta = {
         places: { icon: "📍", label: "Place to Visit", tabLabel: "Places to Visit" },
@@ -2157,7 +2565,7 @@
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
             <div>
               <h2 style="margin:0;color:var(--idea-ink);">Trip Ideas &amp; Wishlist</h2>
-              <div class="muted" style="margin-top:3px;">Save places to visit, restaurants, and things to do — with estimated prices and quick-add from any link or video.</div>
+              <div class="muted" style="margin-top:3px;">Save places to visit, restaurants, and things to do — paste a link or describe an idea to auto-fill details &amp; reference sites.</div>
             </div>
             <button id="toggleAddIdeaBtn" class="btn btn-sm no-print" style="background:var(--c-idea);border-color:var(--c-idea);color:#FFFFFF;">+ Add Idea</button>
           </div>
@@ -2177,9 +2585,9 @@
         <form id="addIdeaForm" class="card card-idea hidden no-print">
           <div class="card-header"><h3>Add a New Idea</h3><button type="button" id="cancelAddIdea" class="btn btn-ghost btn-sm">Cancel</button></div>
           <div class="idea-quick-box">
-            <div style="font-size:12px;font-weight:700;color:var(--idea-ink);margin-bottom:6px;">⚡ Quick Add from Link — paste a website, YouTube, TikTok, or Google Maps URL</div>
+            <div style="font-size:12px;font-weight:700;color:var(--idea-ink);margin-bottom:6px;">⚡ Quick Add from Link or Description — paste a URL OR describe a place, restaurant, or activity</div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <input id="ideaQuickUrl" name="sourceUrl" type="url" placeholder="https://youtube.com/watch?v=... or any blog / restaurant / Google Maps link" style="flex:1;min-width:200px;" />
+              <input id="ideaQuickInput" type="text" placeholder="Paste a URL (YouTube, blog, Maps) OR type e.g. 'Cu Chi Tunnels half-day tour' or 'Pizza 4P's Ben Thanh Ho Chi Minh City'" style="flex:1;min-width:220px;" />
               <button type="button" id="ideaAutoFillBtn" class="btn btn-sm" style="background:var(--c-idea);border-color:var(--c-idea);color:#FFFFFF;flex-shrink:0;">✨ Auto-Fill</button>
             </div>
             <div id="ideaFetchStatus" class="muted hidden" style="margin-top:6px;font-size:12px;"></div>
@@ -2198,6 +2606,14 @@
             <input name="price" type="text" placeholder="Estimated price (e.g. Free, ~CA$5/person, 40k VND)" class="span-2" />
             <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;"><input name="kidFriendly" type="checkbox" checked /> Stroller / Kid-friendly</label>
             <input name="notes" type="text" placeholder="Notes (must-try dish, stroller tip, video takeaways...)" class="span-3" />
+            <div class="span-3" style="padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--idea-border);display:flex;flex-direction:column;gap:8px;">
+              <div style="font-size:12px;font-weight:700;color:var(--idea-ink);">🔗 Reference Sites (auto-filled or add your own)</div>
+              <div id="ideaRefsList" style="display:flex;flex-wrap:wrap;gap:6px;"><span class="muted" style="font-size:12px;">No reference links yet — use Auto-Fill above or add a link below.</span></div>
+              <div style="display:flex;flex-wrap:wrap;gap:7px;">
+                <input id="ideaCustomRefUrl" type="text" placeholder="Optional: add another reference website URL..." style="flex:1;min-width:190px;" />
+                <button type="button" id="ideaAddRefBtn" class="btn btn-sm" style="border-color:var(--idea-border);color:var(--idea-ink);flex-shrink:0;">+ Add Link</button>
+              </div>
+            </div>
           </div>
           <div style="display:flex;justify-content:flex-end;margin-top:12px;"><button type="submit" class="btn btn-sm" style="background:var(--c-idea);border-color:var(--c-idea);color:#FFFFFF;">Save Idea</button></div>
         </form>
@@ -2206,7 +2622,7 @@
           const m = catMeta[idea.category] || catMeta.places;
           const ppl = normalizePeople(idea.people);
           const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(idea.mapQuery || `${idea.title} ${idea.city || ""}`)}`;
-          const safeSrc = idea.sourceUrl && isSafeHttpUrl(idea.sourceUrl) ? idea.sourceUrl : "";
+          const cardRefs = dedupeRefs(Array.isArray(idea.references) && idea.references.length ? idea.references : (idea.sourceUrl && isSafeHttpUrl(idea.sourceUrl) ? [{ label: isVideoUrl(idea.sourceUrl) ? "Watch Video" : "Source Link", url: idea.sourceUrl }] : []));
           return `<div class="card card-idea" style="display:flex;flex-direction:column;gap:10px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
               <div style="min-width:0;">
@@ -2231,7 +2647,7 @@
             ${idea.notes ? `<div style="font-size:12.5px;">${esc(idea.notes)}</div>` : ""}
             <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;" class="no-print">
               <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Google Maps ↗</a>
-              ${safeSrc ? `<a href="${esc(safeSrc)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">${isVideoUrl(safeSrc) ? "▶ Watch Video ↗" : "🔗 Source Link ↗"}</a>` : ""}
+              ${cardRefs.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">${refIconFor(r)} ${esc(r.label)} ↗</a>`).join("")}
               <button type="button" data-idea-cal="${esc(idea.id)}" class="btn btn-sm" style="border-color:var(--idea-border);color:var(--idea-ink);">+ Add to Calendar</button>
             </div>
             <form data-idea-calform="${esc(idea.id)}" class="hidden no-print" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-radius:9px;background:var(--surface);border:1px solid var(--idea-border);">
@@ -2293,52 +2709,94 @@
       document.getElementById("toggleAddIdeaBtn").addEventListener("click", () => form.classList.toggle("hidden"));
       document.getElementById("cancelAddIdea").addEventListener("click", () => form.classList.add("hidden"));
 
-      const urlInput = document.getElementById("ideaQuickUrl");
+      const quickInput = document.getElementById("ideaQuickInput");
       const autoBtn = document.getElementById("ideaAutoFillBtn");
       const statusEl = document.getElementById("ideaFetchStatus");
+      const refsListEl = document.getElementById("ideaRefsList");
+      const customRefInput = document.getElementById("ideaCustomRefUrl");
+      const addRefBtn = document.getElementById("ideaAddRefBtn");
+      let draftIdeaRefs = [];
+
+      const renderDraftRefs = () => {
+        if (!draftIdeaRefs.length) {
+          refsListEl.innerHTML = `<span class="muted" style="font-size:12px;">No reference links yet — use Auto-Fill above or add a link below.</span>`;
+          return;
+        }
+        refsListEl.innerHTML = draftIdeaRefs.map((r, i) => `<span class="ref-chip">${refIconFor(r)} <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.label)} ↗</a><button type="button" data-rm-ref="${i}" aria-label="Remove reference">×</button></span>`).join("");
+        refsListEl.querySelectorAll("[data-rm-ref]").forEach(btn => btn.addEventListener("click", () => {
+          draftIdeaRefs.splice(Number(btn.dataset.rmRef), 1);
+          renderDraftRefs();
+        }));
+      };
+      const addCustomRef = (silent = false) => {
+        let val = customRefInput.value.trim();
+        if (!val) return false;
+        if (!/^https?:\/\//i.test(val) && /\./.test(val)) val = "https://" + val;
+        if (!isSafeHttpUrl(val)) { if (!silent) showToast("Enter a valid https:// link"); return false; }
+        let label = "Reference";
+        try { label = new URL(val).hostname.replace(/^www\./i, ""); } catch (e) {}
+        if (isVideoUrl(val)) label = "Watch Video";
+        draftIdeaRefs = dedupeRefs([...draftIdeaRefs, { label, url: val }]);
+        customRefInput.value = "";
+        renderDraftRefs();
+        return true;
+      };
+      addRefBtn.addEventListener("click", () => addCustomRef(false));
+      customRefInput.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addCustomRef(false); } });
+
       const runIdeaAutoFill = async () => {
-        const raw = urlInput.value.trim();
-        if (!raw) { showToast("Paste a link first"); return; }
-        autoBtn.disabled = true; autoBtn.textContent = "Fetching…";
+        const raw = quickInput.value.trim();
+        if (!raw) { showToast("Paste a link or type a description first"); return; }
+        const isUrlMode = looksLikeUrl(raw);
+        autoBtn.disabled = true; autoBtn.textContent = isUrlMode ? "Fetching…" : "Searching…";
         statusEl.classList.remove("hidden");
         statusEl.style.color = "var(--ink-muted)";
-        statusEl.textContent = "Fetching details from link…";
+        statusEl.textContent = isUrlMode ? "Fetching details from link…" : "Looking up details & reference sites…";
         try {
-          const info = await extractIdeaFromUrl(raw);
+          const info = await extractIdeaFromInput(raw);
           if (!info) {
             statusEl.style.color = "var(--error)";
-            statusEl.textContent = "Could not parse that link — please enter a valid https:// URL.";
+            statusEl.textContent = "Could not parse that input — try a link or a short place/activity description.";
             return;
           }
-          urlInput.value = info.sourceUrl;
+          if (info.mode === "url" && info.sourceUrl) quickInput.value = info.sourceUrl;
           form.category.value = info.category;
           form.title.value = info.title;
           form.city.value = info.city;
-          if (info.area) form.area.value = info.area;
-          if (info.bestTime) form.bestTime.value = info.bestTime;
-          if (info.price) form.price.value = info.price;
-          if (info.notes) form.notes.value = info.notes;
+          form.area.value = info.area || "";
+          form.bestTime.value = info.bestTime || "";
+          form.price.value = info.price || "";
+          form.notes.value = info.notes || "";
+          form.kidFriendly.checked = info.kidFriendly !== false;
+          draftIdeaRefs = dedupeRefs(info.references || []);
+          renderDraftRefs();
+          const rc = draftIdeaRefs.length;
           statusEl.style.color = "var(--success)";
-          statusEl.textContent = info.fromLive
-            ? `✓ Auto-filled from ${info.sourceLabel} — review & click Save Idea`
-            : `✓ Parsed from ${info.sourceLabel} URL — review details & click Save Idea`;
-          showToast(`Auto-filled from ${info.sourceLabel}!`);
+          statusEl.textContent = info.mode === "url"
+            ? (info.fromLive ? `✓ Auto-filled from ${info.sourceLabel} + ${rc} reference site${rc===1?"":"s"} — review & click Save Idea` : `✓ Parsed from ${info.sourceLabel} URL + ${rc} reference site${rc===1?"":"s"} — review & click Save Idea`)
+            : `✓ Auto-filled (${info.sourceLabel}) + ${rc} reference site${rc===1?"":"s"} — review & click Save Idea`;
+          showToast(`Auto-filled with ${rc} reference${rc===1?"":"s"}!`);
         } finally {
           autoBtn.disabled = false; autoBtn.textContent = "✨ Auto-Fill";
         }
       };
       autoBtn.addEventListener("click", runIdeaAutoFill);
-      urlInput.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runIdeaAutoFill(); } });
-      urlInput.addEventListener("paste", () => { setTimeout(() => { if (/^https?:\/\//i.test(urlInput.value.trim())) runIdeaAutoFill(); }, 40); });
+      quickInput.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runIdeaAutoFill(); } });
+      quickInput.addEventListener("paste", () => { setTimeout(() => { if (looksLikeUrl(quickInput.value.trim())) runIdeaAutoFill(); }, 40); });
 
       form.addEventListener("submit", e => {
         e.preventDefault(); const fd = new FormData(form), ppl = fd.getAll("people");
         if (!ppl.length) { showToast("Select at least 1 traveller"); return; }
+        addCustomRef(true);
         const cat = fd.get("category"), title = fd.get("title").trim(), city = fd.get("city").trim();
-        const rawSrc = fd.get("sourceUrl").trim();
-        const sourceUrl = isSafeHttpUrl(rawSrc) ? rawSrc : (isSafeHttpUrl("https://" + rawSrc) && /\./.test(rawSrc) ? "https://" + rawSrc : "");
+        const rawQuick = quickInput.value.trim();
+        if (!draftIdeaRefs.length && looksLikeUrl(rawQuick)) {
+          const u = /^https?:\/\//i.test(rawQuick) ? rawQuick : "https://" + rawQuick;
+          if (isSafeHttpUrl(u)) draftIdeaRefs.push({ label: isVideoUrl(u) ? "Watch Video" : "Source Link", url: u });
+        }
+        const references = dedupeRefs(draftIdeaRefs);
         const price = fd.get("price").trim() || "Price TBD";
-        state.ideas.push({ id: "idea-" + Date.now(), category: cat, title, city, area: fd.get("area").trim(), bestTime: fd.get("bestTime").trim(), price, sourceUrl, mapQuery: `${title} ${city}`, people: ppl, kidFriendly: fd.get("kidFriendly") === "on", notes: fd.get("notes").trim() });
+        state.ideas.push({ id: "idea-" + Date.now(), category: cat, title, city, area: fd.get("area").trim(), bestTime: fd.get("bestTime").trim(), price, sourceUrl: references[0]?.url || "", references, mapQuery: `${title} ${city}`, people: ppl, kidFriendly: fd.get("kidFriendly") === "on", notes: fd.get("notes").trim() });
         ideasSubTab = cat; ideasCityFilter = "All"; saveState(); render(); showToast("Idea saved!");
       });
     }
