@@ -708,7 +708,7 @@
     const STORAGE_KEY = "vietnam_trip_2027_family_v3";
     let state = null, activeTab = "calendar", selectedDate = "2027-03-23", calFilter = "all", calViewMode = "grid";
     let enabledPeople = new Set(), overlapOnly = false, packingFilter = "All", isViewingShared = false;
-    let packingPeople = new Set(), packingGroupByPerson = false;
+    let packingGroupByPerson = false;
     let ideasSubTab = "all", ideasCityFilter = "All";
     let activeBpId = null, bpPendingTarget = null, activeFlightModalKey = null;
 
@@ -907,9 +907,16 @@
           });
         }
       });
+      const byId = new Map(expandedPacking.map(p => [p.id, p]));
+      expandedPacking.forEach(p => {
+        const m = String(p.id || "").match(/^(p\d+)-(namgiao|carly|minh|paula)$/);
+        if (m && p.people[0] !== m[2]) {
+          const twin = byId.get(`${m[1]}-${p.people[0]}`);
+          if (twin && twin.people[0] === p.people[0]) p.people = [m[2]];
+        }
+      });
       state.packing = expandedPacking;
       enabledPeople = new Set(allPersonIds());
-      packingPeople = new Set(allPersonIds());
     }
 
     // Private on-device Boarding Pass storage (IndexedDB + memory fallback)
@@ -1473,7 +1480,7 @@
             <div class="card-header" style="padding-bottom:8px;margin-bottom:10px;"><h3>Add Boarding Pass / QR Details</h3><button type="button" id="cancelAddBp" class="btn btn-ghost btn-sm">Cancel</button></div>
             <div class="form-grid">
               <label class="span-2"><span class="muted">Flight Leg or Ticket</span><select name="target">${allTargetOptions}</select></label>
-              <label><span class="muted">Traveller</span><select name="personId">${state.travelers.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("")}</select></label>
+              <label><span class="muted">Traveller</span><select name="personId">${state.travelers.filter(t => enabledPeople.has(t.id)).map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("")}</select></label>
               <input name="seat" type="text" placeholder="Seat (e.g. 18A)" />
               <input name="gate" type="text" placeholder="Gate (e.g. C32)" />
               <input name="group" type="text" placeholder="Zone / Group (e.g. Zone 2)" />
@@ -1530,7 +1537,7 @@
               </div>
               <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-top:8px;border-top:1px solid ${tkIdea?"var(--idea-border)":"var(--border)"};" class="no-print">
                 <span class="muted">Who's going:</span>
-                ${state.travelers.map(t => `<button type="button" data-tkp="${tk.id}:${t.id}" class="pchip ${ppl.includes(t.id)?"":"off"}" style="padding:2px 8px;font-size:11.5px;"><span class="pdot" style="width:6px;height:6px;background:${personColor(t)}"></span>${esc(t.short||t.name)}</button>`).join("")}
+                ${state.travelers.filter(t => enabledPeople.has(t.id)).map(t => `<button type="button" data-tkp="${tk.id}:${t.id}" class="pchip ${ppl.includes(t.id)?"":"off"}" style="padding:2px 8px;font-size:11.5px;"><span class="pdot" style="width:6px;height:6px;background:${personColor(t)}"></span>${esc(t.short||t.name)}</button>`).join("")}
               </div>
             </div>`;
           }).join("")}</div>` : `<div class="muted">No domestic flights, trains, or tickets match the active filter.</div>`}
@@ -1693,7 +1700,7 @@
             </div>
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--border);" class="no-print">
               <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;"><span class="muted">Staying:</span>
-                ${state.travelers.map(t => `<button type="button" data-hp="${h.id}:${t.id}" class="pchip ${ppl.includes(t.id)?"":"off"}" style="padding:2px 8px;font-size:11.5px;"><span class="pdot" style="width:6px;height:6px;background:${personColor(t)}"></span>${esc(t.short||t.name)}</button>`).join("")}
+                ${state.travelers.filter(t => enabledPeople.has(t.id)).map(t => `<button type="button" data-hp="${h.id}:${t.id}" class="pchip ${ppl.includes(t.id)?"":"off"}" style="padding:2px 8px;font-size:11.5px;"><span class="pdot" style="width:6px;height:6px;background:${personColor(t)}"></span>${esc(t.short||t.name)}</button>`).join("")}
               </div>
               <button data-jc="${h.checkIn}" class="link-btn" style="color:var(--primary);font-weight:600;font-size:12px;">Calendar →</button>
             </div>
@@ -1724,7 +1731,7 @@
 
     function renderTravelers(el) {
       el.innerHTML = `<div class="stack">
-        <div class="grid-2">${state.travelers.map(t => `<div class="card">
+        <div class="grid-2">${state.travelers.filter(t => enabledPeople.has(t.id)).map(t => `<div class="card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;">
             <div><h3 style="display:inline-flex;align-items:center;gap:8px;"><span class="pdot" style="width:10px;height:10px;background:${personColor(t)}"></span>${esc(t.name)}</h3><div class="muted">${esc(t.role)}${t.pnr?` · PNR <strong class="mono" style="color:var(--ink);">${esc(t.pnr)}</strong>`:""}${t.expediaId?` · Expedia <span class="mono">${esc(t.expediaId)}</span>`:""}</div></div>
             ${!["namgiao","carly","minh","paula"].includes(t.id)?`<button data-dp="${t.id}" class="btn btn-ghost btn-sm btn-danger no-print">Remove</button>`:""}
@@ -1749,7 +1756,7 @@
       el.querySelectorAll("[data-trv]").forEach(s => s.addEventListener("change", () => { const t = state.travelers.find(x => x.id === s.dataset.trv); if (t) { t.evisaStatus = s.value; saveState(); } }));
       el.querySelectorAll("[data-trs]").forEach(i => i.addEventListener("change", () => { const t = state.travelers.find(x => x.id === i.dataset.trs); if (t) { t.seatNote = i.value; saveState(); showToast("Saved"); } }));
       el.querySelectorAll("[data-trn]").forEach(i => i.addEventListener("change", () => { const t = state.travelers.find(x => x.id === i.dataset.trn); if (t) { t.notes = i.value; saveState(); showToast("Saved"); } }));
-      el.querySelectorAll("[data-dp]").forEach(b => b.addEventListener("click", () => { state.travelers = state.travelers.filter(x => x.id !== b.dataset.dp); enabledPeople.delete(b.dataset.dp); if (!enabledPeople.size) enabledPeople = new Set(allPersonIds()); packingPeople.delete(b.dataset.dp); if (!packingPeople.size) packingPeople = new Set(allPersonIds()); saveState(); render(); showToast("Removed"); }));
+      el.querySelectorAll("[data-dp]").forEach(b => b.addEventListener("click", () => { state.travelers = state.travelers.filter(x => x.id !== b.dataset.dp); enabledPeople.delete(b.dataset.dp); if (!enabledPeople.size) enabledPeople = new Set(allPersonIds()); saveState(); render(); showToast("Removed"); }));
     }
 
     // Google-style Flight Status & Gate Modal helpers
@@ -2234,7 +2241,7 @@
             </form>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-top:8px;border-top:1px solid var(--idea-border);" class="no-print">
               <span class="muted">Who's interested:</span>
-              ${state.travelers.map(t => `<button type="button" data-idea-person="${esc(idea.id)}:${esc(t.id)}" class="pchip ${ppl.includes(t.id)?"":"off"}" style="padding:2px 8px;font-size:11.5px;"><span class="pdot" style="width:6px;height:6px;background:${personColor(t)}"></span>${esc(t.short||t.name)}</button>`).join("")}
+              ${state.travelers.filter(t => enabledPeople.has(t.id)).map(t => `<button type="button" data-idea-person="${esc(idea.id)}:${esc(t.id)}" class="pchip ${ppl.includes(t.id)?"":"off"}" style="padding:2px 8px;font-size:11.5px;"><span class="pdot" style="width:6px;height:6px;background:${personColor(t)}"></span>${esc(t.short||t.name)}</button>`).join("")}
             </div>
           </div>`;
         }).join("")}</div>` : `<div class="card card-idea muted" style="text-align:center;padding:22px;">No ideas match the active sub-tab, city, and traveller filters. Click <strong>+ Add Idea</strong> to add one!</div>`}
@@ -2338,7 +2345,7 @@
 
     function renderPacking(el) {
       const ownerId = p => normalizePeople(p.people)[0];
-      const byPeople = state.packing.filter(p => packingPeople.has(ownerId(p)));
+      const byPeople = state.packing.filter(p => enabledPeople.has(ownerId(p)));
       const cats = ["All", ...Array.from(new Set(state.packing.map(p => p.cat)))];
       const shown = packingFilter === "All" ? byPeople : byPeople.filter(p => p.cat === packingFilter);
       const packedCount = shown.filter(p => p.packed).length;
@@ -2354,9 +2361,6 @@
             <span class="${p.packed?"done-text":""}">${esc(p.item)}</span>
           </label>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-            <select data-pk-owner="${esc(p.id)}" aria-label="Assigned traveller" class="no-print" style="width:auto;padding:2px 6px;font-size:11px;">
-              ${state.travelers.map(tr => `<option value="${esc(tr.id)}" ${tr.id===oid?"selected":""}>${esc(tr.short||tr.name)}</option>`).join("")}
-            </select>
             <span class="pill" style="font-size:11px;">${esc(p.cat)}</span>
             <button type="button" data-dpk="${esc(p.id)}" class="btn btn-ghost btn-sm btn-danger no-print">✕</button>
           </div>
@@ -2366,7 +2370,7 @@
       const listHtml = !shown.length
         ? `<div class="card muted" style="text-align:center;padding:20px;">No packing items match the selected travellers and category.</div>`
         : packingGroupByPerson
-          ? state.travelers.filter(t => packingPeople.has(t.id)).map(t => {
+          ? state.travelers.filter(t => enabledPeople.has(t.id)).map(t => {
               const items = shown.filter(p => ownerId(p) === t.id);
               if (!items.length) return "";
               const pDone = items.filter(x => x.packed).length;
@@ -2384,7 +2388,7 @@
         <section class="people-bar no-print" aria-label="Filter packing list by traveller" style="margin-bottom:0;">
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;">
             <span class="eyebrow" style="margin-right:4px;">Show Packing For:</span>
-            ${state.travelers.map(t => `<button type="button" data-pk-person="${esc(t.id)}" class="pchip ${packingPeople.has(t.id)?"":"off"}"><span class="pdot" style="background:${personColor(t)}"></span>${esc(t.short||t.name)}</button>`).join("")}
+            ${state.travelers.map(t => `<button type="button" data-pk-person="${esc(t.id)}" class="pchip ${enabledPeople.has(t.id)?"":"off"}"><span class="pdot" style="background:${personColor(t)}"></span>${esc(t.short||t.name)}</button>`).join("")}
           </div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
             <button type="button" id="packSelAllBtn" class="btn btn-sm">All</button>
@@ -2407,7 +2411,7 @@
         <form id="addPackForm" class="card no-print" style="display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
             <span class="muted" style="font-weight:600;">Add for (creates 1 separate item per person):</span>
-            ${state.travelers.map(t => `<label class="pill" style="cursor:pointer;"><input type="checkbox" name="people" value="${esc(t.id)}" ${packingPeople.has(t.id)?"checked":""} /><span class="pdot" style="background:${personColor(t)}"></span>${esc(t.short||t.name)}</label>`).join("")}
+            ${state.travelers.map(t => `<label class="pill" style="cursor:pointer;"><input type="checkbox" name="people" value="${esc(t.id)}" ${enabledPeople.has(t.id)?"checked":""} /><span class="pdot" style="background:${personColor(t)}"></span>${esc(t.short||t.name)}</label>`).join("")}
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             <input name="item" type="text" required placeholder="Add packing item..." style="flex:1;min-width:200px;" />
@@ -2421,20 +2425,16 @@
 
       el.querySelectorAll("[data-pk-person]").forEach(b => b.addEventListener("click", () => {
         const id = b.dataset.pkPerson;
-        if (packingPeople.has(id)) { if (packingPeople.size > 1) packingPeople.delete(id); else showToast("Keep at least 1 traveller on"); }
-        else packingPeople.add(id);
+        if (enabledPeople.has(id)) { if (enabledPeople.size > 1) enabledPeople.delete(id); else showToast("Keep at least 1 traveller on"); }
+        else enabledPeople.add(id);
         render();
       }));
-      document.getElementById("packSelAllBtn").addEventListener("click", () => { packingPeople = new Set(allPersonIds()); render(); });
-      document.getElementById("packSelCoreBtn").addEventListener("click", () => { packingPeople = new Set(["namgiao","carly","minh"].filter(id => allPersonIds().includes(id))); render(); });
+      document.getElementById("packSelAllBtn").addEventListener("click", () => { enabledPeople = new Set(allPersonIds()); render(); });
+      document.getElementById("packSelCoreBtn").addEventListener("click", () => { enabledPeople = new Set(["namgiao","carly","minh"].filter(id => allPersonIds().includes(id))); render(); });
       document.getElementById("packGroupToggle").addEventListener("change", e => { packingGroupByPerson = e.target.checked; render(); });
       el.querySelectorAll("[data-pc]").forEach(b => b.addEventListener("click", () => { packingFilter = b.dataset.pc; render(); }));
       el.querySelectorAll("[data-pk]").forEach(cb => cb.addEventListener("change", () => { const p = state.packing.find(x => x.id === cb.dataset.pk); if (p) { p.packed = cb.checked; saveState(); render(); } }));
       el.querySelectorAll("[data-dpk]").forEach(b => b.addEventListener("click", () => { state.packing = state.packing.filter(x => x.id !== b.dataset.dpk); saveState(); render(); }));
-      el.querySelectorAll("[data-pk-owner]").forEach(sel => sel.addEventListener("change", () => {
-        const item = state.packing.find(x => x.id === sel.dataset.pkOwner); if (!item) return;
-        item.people = [sel.value]; saveState(); render();
-      }));
       document.getElementById("addPackForm").addEventListener("submit", e => {
         e.preventDefault(); const fd = new FormData(e.target), ppl = fd.getAll("people");
         if (!ppl.length) { showToast("Select at least 1 traveller"); return; }
@@ -2509,7 +2509,7 @@
       e.preventDefault(); const fd = new FormData(apf), full = fd.get("name").trim(); if (!full) return;
       const id = "p-" + Date.now();
       state.travelers.push({ id, name: full, short: full.split(" ")[0], colorIdx: state.travelers.length, role: fd.get("role").trim()||"Family / Guest", pnr: fd.get("pnr").trim(), expediaId: "", passportOk: false, evisaStatus: "Not started", seatNote: "", insuranceOk: false, notes: fd.get("notes").trim() });
-      enabledPeople.add(id); packingPeople.add(id); apf.reset(); apf.classList.add("hidden"); saveState(); render(); showToast(`Added ${full}`);
+      enabledPeople.add(id); apf.reset(); apf.classList.add("hidden"); saveState(); render(); showToast(`Added ${full}`);
     });
 
     document.getElementById("openShareBtn").addEventListener("click", async () => { document.getElementById("shareModal").classList.remove("hidden"); await refreshShareLink(); });
