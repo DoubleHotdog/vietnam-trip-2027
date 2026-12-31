@@ -271,7 +271,7 @@
     .agenda-day-card {
       background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
       border: 1px solid rgba(229, 222, 209, 0.88); border-left: 3.5px solid transparent;
-      border-radius: 13px; padding: 13px 15px; cursor: pointer; scroll-margin-top: 12px;
+      border-radius: 13px; padding: 13px 15px; cursor: pointer; scroll-margin-top: 10px;
       box-shadow: 0 2px 8px rgba(23, 33, 30, 0.04);
       transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms ease, box-shadow 170ms ease, background 150ms ease;
     }
@@ -682,7 +682,7 @@
     @keyframes dotBounce { 0% { transform: scale(0.5); } 55% { transform: scale(1.45); } 100% { transform: scale(1); } }
     @keyframes pinShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
     @keyframes expandReveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes expandedCardPop { 0% { transform: scale(0.985); box-shadow: 0 2px 8px rgba(31, 91, 76, 0.08); } 55% { transform: scale(1.008); box-shadow: 0 18px 38px rgba(31, 91, 76, 0.28), 0 0 0 4px rgba(31, 91, 76, 0.18); } 100% { transform: scale(1); box-shadow: 0 14px 32px rgba(31, 91, 76, 0.22), 0 0 0 3px rgba(31, 91, 76, 0.13); } }
+    @keyframes expandedCardPop { 0% { box-shadow: 0 2px 8px rgba(31, 91, 76, 0.08), 0 0 0 0 rgba(31, 91, 76, 0); } 55% { box-shadow: 0 18px 38px rgba(31, 91, 76, 0.30), 0 0 0 5px rgba(31, 91, 76, 0.20); } 100% { box-shadow: 0 14px 32px rgba(31, 91, 76, 0.22), 0 0 0 3px rgba(31, 91, 76, 0.13); } }
     @keyframes expandItemIn { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
     @keyframes dayPanelPulse { 0% { box-shadow: var(--shadow-sm); } 40% { box-shadow: 0 0 0 3px rgba(31, 91, 76, 0.28), 0 10px 26px rgba(31, 91, 76, 0.14); } 100% { box-shadow: var(--shadow-sm); } }
 
@@ -1017,7 +1017,7 @@
 
     const STORAGE_KEY = "vietnam_trip_2027_family_v3";
     let state = null, activeTab = "calendar", selectedDate = "2027-03-23", calFilter = "all", calViewMode = "grid";
-    let expandedAgendaIso = null, justExpandedAgendaIso = null, agendaCollapseTimer = null, lastRenderedCalViewMode = null, pendingMobileDayScroll = false, pendingMobileAgendaScroll = null;
+    let expandedAgendaIso = null, justExpandedAgendaIso = null, agendaCollapseTimer = null, agendaScrollSettleTimer = null, lastRenderedCalViewMode = null, pendingMobileDayScroll = false, pendingMobileAgendaScroll = null;
     let enabledPeople = new Set(), overlapOnly = false, packingFilter = "All", isViewingShared = false;
     let packingGroupByPerson = false;
     let ideasSubTab = "all", ideasCityFilter = "All";
@@ -1446,6 +1446,7 @@
       if (/^\d{4}-\d{2}-\d{2}$/.test(day) && day >= "2027-03-21" && day <= "2027-04-17") selectedDate = day;
       else selectedDate = "2027-03-23";
       expandedAgendaIso = (calViewMode === "agenda" && day && /^\d{4}-\d{2}-\d{2}$/.test(day)) ? selectedDate : null;
+      if (expandedAgendaIso && typeof window !== "undefined" && window.innerWidth < 1040) pendingMobileAgendaScroll = expandedAgendaIso;
       const sub = (params.get("sub") || "").toLowerCase();
       ideasSubTab = ["all", "places", "restaurants", "things"].includes(sub) ? sub : "all";
       ideasCityFilter = params.get("city") || "All";
@@ -2075,30 +2076,50 @@
           raf(() => panel.scrollIntoView({ behavior: "smooth", block: "start" }));
         }
       }
-      if (justExpandedAgendaIso) {
-        const animIso = justExpandedAgendaIso;
-        justExpandedAgendaIso = null;
-        const wrap = el.querySelector(`.agenda-day-card[data-cd="${animIso}"] .mobile-day-expand-wrap.is-opening`);
-        if (wrap) {
-          void wrap.offsetHeight;
-          const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (cb => setTimeout(cb, 0));
-          raf(() => { wrap.classList.remove("is-opening"); wrap.classList.add("is-open"); });
-        }
-      }
-      if (pendingMobileAgendaScroll) {
-        const targetIso = pendingMobileAgendaScroll;
-        pendingMobileAgendaScroll = null;
+      clearTimeout(agendaScrollSettleTimer); agendaScrollSettleTimer = null;
+      const animIso = justExpandedAgendaIso;
+      justExpandedAgendaIso = null;
+      const scrollTargetIso = pendingMobileAgendaScroll;
+      pendingMobileAgendaScroll = null;
+      if (animIso || scrollTargetIso) {
+        const targetIso = scrollTargetIso || animIso;
         const card = el.querySelector(`.agenda-day-card[data-cd="${targetIso}"]`);
-        if (card) {
-          const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (cb => setTimeout(cb, 0));
-          raf(() => {
-            const rect = card.getBoundingClientRect();
-            const vh = typeof window !== "undefined" ? window.innerHeight : 800;
-            if (rect.top < 8 || rect.top > vh * 0.45) {
-              card.scrollIntoView({ behavior: "smooth", block: "start" });
+        const wrap = animIso ? el.querySelector(`.agenda-day-card[data-cd="${animIso}"] .mobile-day-expand-wrap.is-opening`) : null;
+        if (wrap) void wrap.offsetHeight;
+        const scrollCardToTop = (behavior = "smooth") => {
+          if (!card || !card.isConnected) return;
+          const rect = card.getBoundingClientRect();
+          const topOffset = 10;
+          const targetY = Math.max(0, Math.round((window.scrollY || window.pageYOffset || 0) + rect.top - topOffset));
+          try { window.scrollTo({ top: targetY, behavior }); }
+          catch (e) { card.scrollIntoView({ behavior, block: "start" }); }
+        };
+        const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (cb => setTimeout(cb, 0));
+        raf(() => {
+          if (wrap) { wrap.classList.remove("is-opening"); wrap.classList.add("is-open"); }
+          if (scrollTargetIso && card) {
+            const reduced = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            scrollCardToTop(reduced ? "auto" : "smooth");
+            if (!reduced) {
+              const cancelSettle = () => { clearTimeout(agendaScrollSettleTimer); agendaScrollSettleTimer = null; };
+              window.addEventListener("touchstart", cancelSettle, { once: true, passive: true });
+              window.addEventListener("wheel", cancelSettle, { once: true, passive: true });
+              agendaScrollSettleTimer = setTimeout(() => {
+                agendaScrollSettleTimer = null;
+                window.removeEventListener("touchstart", cancelSettle);
+                window.removeEventListener("wheel", cancelSettle);
+                if (expandedAgendaIso === scrollTargetIso && card.isConnected) {
+                  const topNow = card.getBoundingClientRect().top;
+                  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                  const curY = window.scrollY || window.pageYOffset || 0;
+                  if (Math.abs(topNow - 10) > 6 && !(topNow > 10 && curY >= maxScroll - 2)) {
+                    scrollCardToTop("smooth");
+                  }
+                }
+              }, 410);
             }
-          });
-        }
+          }
+        });
       }
       lastRenderedCalViewMode = calViewMode;
     }
