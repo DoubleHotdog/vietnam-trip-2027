@@ -187,14 +187,28 @@
       justify-content: space-between; gap: 10px; box-shadow: var(--shadow-sm);
     }
     .pchip {
+      position: relative;
       display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
       font-size: 12px; font-weight: 600; border: 1.5px solid var(--primary); background: var(--bg);
       color: var(--ink); cursor: pointer; font-family: inherit;
-      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background 140ms ease, opacity 140ms ease, border-color 140ms ease;
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background 160ms ease, opacity 180ms ease, border-color 160ms ease, box-shadow 180ms ease;
     }
-    .pchip:hover:not(.off) { transform: translateY(-1px); }
-    .pchip:active { transform: scale(0.96); }
+    .pchip:hover:not(.off) { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(31, 91, 76, 0.12); }
+    .pchip:active { transform: scale(0.94); }
     .pchip.off { border-color: var(--border); background: transparent; color: var(--ink-muted); opacity: 0.48; text-decoration: line-through; }
+    .pchip.chip-anim-on { animation: chipPopOn 380ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .pchip.chip-anim-on::after {
+      content: ""; position: absolute; inset: -3px; border-radius: 999px;
+      border: 2px solid var(--chip-color, var(--primary));
+      pointer-events: none; animation: chipRingPulse 460ms ease-out forwards;
+    }
+    .pchip.chip-anim-on .pdot { animation: dotBounce 380ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .pchip.chip-anim-off { animation: chipPopOff 280ms cubic-bezier(0.4, 0, 0.2, 1); }
+    .kpi-pulse { animation: kpiPulse 380ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .pin-shake { animation: pinShake 320ms ease-in-out; border-color: var(--error) !important; }
+    #syncBadge.is-ok { background: rgba(30, 107, 71, 0.32); border-color: rgba(167, 243, 208, 0.55); color: #ECFDF5; }
+    #syncBadge.is-saving { background: rgba(180, 120, 20, 0.34); border-color: rgba(253, 230, 138, 0.55); color: #FFFBEB; }
+    #syncBadge.is-off { background: rgba(180, 50, 43, 0.34); border-color: rgba(252, 165, 165, 0.55); color: #FEF2F2; }
     .pchip-add {
       padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
       border: 1px dashed var(--border-strong); background: transparent; color: var(--ink-muted); cursor: pointer; font-family: inherit;
@@ -548,6 +562,12 @@
     @keyframes backdropFade { from { opacity: 0; } to { opacity: 1; } }
     @keyframes modalPop { from { opacity: 0; transform: scale(0.97) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
     @keyframes toastSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes chipPopOn { 0% { transform: scale(0.86); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+    @keyframes chipPopOff { 0% { transform: scale(1); opacity: 1; } 45% { transform: scale(0.88); opacity: 0.42; } 100% { transform: scale(1); opacity: 0.48; } }
+    @keyframes chipRingPulse { 0% { opacity: 0.85; transform: scale(0.95); } 100% { opacity: 0; transform: scale(1.22); } }
+    @keyframes dotBounce { 0% { transform: scale(0.5); } 55% { transform: scale(1.45); } 100% { transform: scale(1); } }
+    @keyframes kpiPulse { 0% { transform: scale(1); box-shadow: 0 4px 16px rgba(23, 33, 30, 0.06); } 45% { transform: translateY(-2px) scale(1.02); box-shadow: 0 0 0 3px rgba(31, 91, 76, 0.22), 0 10px 24px rgba(31, 91, 76, 0.14); } 100% { transform: scale(1); box-shadow: 0 4px 16px rgba(23, 33, 30, 0.06); } }
+    @keyframes pinShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -586,11 +606,11 @@
             <div class="header-meta">
               <span><strong>Tue, Mar 23 – Wed, Apr 14, 2027</strong> (22 days · 20 nights in Vietnam)</span>
               <span id="countdownBadge" class="pill tabular"></span>
+              <span id="syncBadge" class="pill hidden no-print"></span>
             </div>
           </div>
           <div class="btn-row no-print">
-            <button id="openShareBtn" class="btn btn-primary">Share Link with Family</button>
-            <button id="copySummaryBtn" class="btn">Copy Text Summary</button>
+            <button id="copySummaryBtn" class="btn btn-primary">Copy Text Summary</button>
             <button id="printBtn" class="btn">Print / PDF</button>
           </div>
         </div>
@@ -670,35 +690,27 @@
     </footer>
   </div>
 
-  <!-- Share Modal -->
-  <div id="shareModal" class="modal-backdrop hidden no-print">
-    <div class="modal">
+  <!-- PIN-Protected Delete Traveller Modal -->
+  <div id="deleteTravellerModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="delTravTitle">
+    <div class="modal" style="max-width:420px;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
         <div>
-          <h2 style="margin:0;font-size:17px;">Share Trip with Family</h2>
-          <p class="muted" style="margin:4px 0 0;">All travellers, separate itineraries, flights, hotels, trains &amp; tickets are encoded right in the link.</p>
+          <h2 id="delTravTitle" style="margin:0;font-size:17px;">Delete Traveller</h2>
+          <p class="muted" style="margin:4px 0 0;">Remove <strong id="delTravName" style="color:var(--ink);"></strong> from the trip, including their personal packing items. Enter the 4-digit PIN to confirm.</p>
         </div>
-        <button id="closeShareModal" class="btn btn-ghost" aria-label="Close">✕</button>
+        <button type="button" id="closeDelTravModal" class="btn btn-ghost" aria-label="Close">✕</button>
       </div>
-      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;">
-        <input id="shareIncludePnrs" type="checkbox" checked />
-        <span>Include any confirmation codes and booking numbers you added</span>
-      </label>
-      <div style="display:flex;flex-direction:column;gap:6px;">
-        <label class="muted" style="font-weight:600;">Shareable Link</label>
-        <div style="display:flex;gap:8px;">
-          <input id="shareUrlInput" type="text" readonly class="mono" style="font-size:12px;" />
-          <button id="copyShareUrlBtn" class="btn btn-primary" style="flex-shrink:0;">Copy Link</button>
+      <form id="deleteTravellerForm" style="display:flex;flex-direction:column;gap:10px;">
+        <label style="display:flex;flex-direction:column;gap:5px;">
+          <span class="muted" style="font-weight:600;">Security PIN</span>
+          <input id="delTravPinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" class="mono" style="font-size:18px;letter-spacing:0.35em;text-align:center;" />
+        </label>
+        <div id="delTravPinErr" class="hidden" style="color:var(--error);font-size:12.5px;font-weight:600;">Incorrect PIN. Please try again.</div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px;">
+          <button type="button" id="cancelDelTravBtn" class="btn btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-sm" style="background:var(--error);border-color:var(--error);color:#FFFFFF;">Delete Traveller</button>
         </div>
-        <div id="shareHostNote" class="muted" style="font-size:12px;"></div>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-top:12px;border-top:1px solid var(--border);">
-        <div style="display:flex;flex-wrap:wrap;gap:6px;">
-          <button id="copyShortViewBtn" class="btn btn-sm">Copy Short View Link</button>
-          <button id="modalCopyTextBtn" class="btn btn-sm">Copy WhatsApp / Email Summary</button>
-        </div>
-        <button id="doneShareBtn" class="btn btn-sm">Done</button>
-      </div>
+      </form>
     </div>
   </div>
 
@@ -916,6 +928,10 @@
     let activeBpId = null, bpPendingTarget = null, activeFlightModalKey = null;
     const VALID_TABS = ["calendar", "flights", "hotels", "ideas", "travelers", "packing"];
     let lastRenderedTab = null;
+    const DELETE_TRAVELLER_PIN = "1234";
+    let pendingDeleteTravellerId = null;
+    let lastToggledPerson = { id: null, on: true, at: 0 };
+    let cloudEnabled = false, cloudVersion = 0, cloudSaveTimer = null, cloudSaving = false, cloudPendingSave = false, cloudPollTimer = null, lastLocalMutationAt = 0;
 
     const clone = o => JSON.parse(JSON.stringify(o));
     const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
@@ -1128,7 +1144,7 @@
       const byId = new Map(expandedPacking.map(p => [p.id, p]));
       expandedPacking.forEach(p => {
         const m = String(p.id || "").match(/^(p\d+)-(namgiao|carly|minh|paula)$/);
-        if (m && p.people[0] !== m[2]) {
+        if (m && validIds.has(m[2]) && p.people[0] !== m[2]) {
           const twin = byId.get(`${m[1]}-${p.people[0]}`);
           if (twin && twin.people[0] === p.people[0]) p.people = [m[2]];
         }
@@ -1385,15 +1401,203 @@
         raf(() => ind.classList.remove("no-anim"));
       }
     }
+    function markPersonToggle(id, isOn) {
+      lastToggledPerson = { id, on: !!isOn, at: Date.now() };
+      const kpi = document.getElementById("kpiTravellers");
+      const card = kpi && typeof kpi.closest === "function" ? kpi.closest(".kpi-card") : null;
+      if (card) { card.classList.remove("kpi-pulse"); void card.offsetWidth; card.classList.add("kpi-pulse"); }
+    }
+    function chipAnimClass(id) {
+      if (!lastToggledPerson.id || lastToggledPerson.id !== id) return "";
+      if (Date.now() - lastToggledPerson.at > 550) return "";
+      return lastToggledPerson.on ? "chip-anim-on" : "chip-anim-off";
+    }
+    function deleteTravellerById(pid) {
+      if (!state || state.travelers.length <= 1) { showToast("Keep at least 1 traveller on the trip"); return false; }
+      const target = state.travelers.find(x => x.id === pid);
+      if (!target) return false;
+      state.travelers = state.travelers.filter(x => x.id !== pid);
+      enabledPeople.delete(pid);
+      if (!enabledPeople.size) enabledPeople = new Set(allPersonIds());
+      const validIds = new Set(allPersonIds());
+      state.packing = state.packing.filter(p => {
+        const ppl = Array.isArray(p.people) ? p.people.filter(id => id !== pid && validIds.has(id)) : [];
+        if (!ppl.length) return false;
+        p.people = ppl;
+        return true;
+      });
+      state.bookings = state.bookings.filter(b => {
+        if (!Array.isArray(b.people)) return true;
+        const ppl = b.people.filter(id => id !== pid);
+        if (!ppl.length) return false;
+        b.people = ppl;
+        if (Array.isArray(b.travelers)) b.travelers = b.travelers.filter(nm => nm !== target.name && nm !== target.short);
+        return true;
+      });
+      ["flights", "hotels", "tickets", "ideas"].forEach(key => {
+        if (!Array.isArray(state[key])) return;
+        state[key].forEach(item => {
+          if (Array.isArray(item.people)) {
+            const ppl = item.people.filter(id => id !== pid && validIds.has(id));
+            item.people = ppl.length ? ppl : allPersonIds();
+          }
+        });
+      });
+      if (Array.isArray(state.boardingPasses)) {
+        state.boardingPasses = state.boardingPasses.filter(bp => bp.personId !== pid);
+      }
+      saveState();
+      render();
+      showToast(`Deleted ${target.name}`);
+      return true;
+    }
+    function setSyncBadge(text, mode = "ok") {
+      const b = document.getElementById("syncBadge");
+      if (!b) return;
+      if (!text) { b.classList.add("hidden"); return; }
+      b.textContent = text;
+      b.classList.remove("hidden", "is-ok", "is-saving", "is-off");
+      b.classList.add(mode === "saving" ? "is-saving" : mode === "off" ? "is-off" : "is-ok");
+    }
+    function sanitizeStateForCloud(st) {
+      const copy = clone(st);
+      copy.boardingPasses = [];
+      return copy;
+    }
+    function readLocalPasses() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEY);
+        if (!s) return [];
+        const p = JSON.parse(s);
+        return Array.isArray(p && p.boardingPasses) ? p.boardingPasses : [];
+      } catch (e) { return []; }
+    }
+    function cacheLocal() {
+      if (!isViewingShared) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+    }
+    async function pushCloudState() {
+      if (!cloudEnabled || isViewingShared) return;
+      if (cloudSaving) { cloudPendingSave = true; return; }
+      cloudSaving = true;
+      setSyncBadge("☁ Saving…", "saving");
+      try {
+        const res = await fetch("/api/state", {
+          method: "PUT",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ state: sanitizeStateForCloud(state), baseVersion: cloudVersion })
+        });
+        if (!res.ok) throw new Error("http-" + res.status);
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error("bad-resp");
+        cloudVersion = Number(data.version) || cloudVersion + 1;
+        if (data.merged && data.state) {
+          const localPasses = Array.isArray(state.boardingPasses) ? state.boardingPasses : [];
+          const prevEnabled = new Set(enabledPeople);
+          hydrateState(data.state);
+          state.boardingPasses = localPasses;
+          const valid = new Set(allPersonIds());
+          const kept = Array.from(prevEnabled).filter(id => valid.has(id));
+          if (kept.length) enabledPeople = new Set(kept);
+          cacheLocal();
+          render({ skipUrlSync: true });
+        }
+        setSyncBadge("☁ Synced for everyone", "ok");
+      } catch (e) {
+        setSyncBadge("⚠ Offline — saved locally", "off");
+      } finally {
+        cloudSaving = false;
+        if (cloudPendingSave) { cloudPendingSave = false; scheduleCloudSave(); }
+      }
+    }
+    function scheduleCloudSave() {
+      if (!cloudEnabled || isViewingShared) return;
+      setSyncBadge("☁ Saving…", "saving");
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(pushCloudState, 350);
+    }
+    async function pollCloudState() {
+      if (!cloudEnabled || isViewingShared || cloudSaving || (typeof document !== "undefined" && document.hidden)) return;
+      if (Date.now() - lastLocalMutationAt < 2500) return;
+      try {
+        const res = await fetchJsonWithTimeout("/api/state", 4000);
+        if (!res || !res.ok || !res.exists || !res.state) return;
+        const remoteVer = Number(res.version) || 0;
+        if (remoteVer <= cloudVersion) return;
+        const ae = typeof document !== "undefined" ? document.activeElement : null;
+        if (ae && /^(INPUT|TEXTAREA|SELECT)$/i.test(ae.tagName || "") && ae.type !== "checkbox") return;
+        const localPasses = Array.isArray(state.boardingPasses) ? state.boardingPasses : [];
+        const prevEnabled = new Set(enabledPeople);
+        hydrateState(res.state);
+        state.boardingPasses = localPasses;
+        const valid = new Set(allPersonIds());
+        const kept = Array.from(prevEnabled).filter(id => valid.has(id));
+        if (kept.length) enabledPeople = new Set(kept);
+        cloudVersion = remoteVer;
+        cacheLocal();
+        setSyncBadge("☁ Synced for everyone", "ok");
+        render({ skipUrlSync: true });
+        showToast("Synced latest family updates");
+      } catch (e) {}
+    }
+    function startCloudPolling() {
+      if (cloudPollTimer) clearInterval(cloudPollTimer);
+      cloudPollTimer = setInterval(pollCloudState, 15000);
+      if (typeof document !== "undefined" && document.addEventListener) {
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) pollCloudState(); });
+      }
+    }
     async function loadInitialState() {
       if (location.hash && location.hash.startsWith("#trip=")) {
         try { const d = await decodeStateFromUrl(location.hash); if (d && d.flights && d.travelers) { hydrateState(d); applyUrlParams(); isViewingShared = true; document.getElementById("sharedBanner").classList.remove("hidden"); return; } } catch (e) {}
+      }
+      if (location.protocol === "http:" || location.protocol === "https:") {
+        try {
+          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null;
+          let res;
+          try {
+            res = await fetch("/api/state", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined, headers: { Accept: "application/json" } });
+          } finally { if (timer) clearTimeout(timer); }
+          if (res && res.ok) {
+            const data = await res.json();
+            if (data && data.ok) {
+              cloudEnabled = true;
+              if (data.exists && data.state && Array.isArray(data.state.flights) && Array.isArray(data.state.travelers)) {
+                const localPasses = readLocalPasses();
+                hydrateState(data.state);
+                if (localPasses.length) state.boardingPasses = localPasses;
+                cloudVersion = Number(data.version) || 1;
+                applyUrlParams();
+                cacheLocal();
+                setSyncBadge("☁ Synced for everyone", "ok");
+                startCloudPolling();
+                return;
+              }
+              let seed = null;
+              try { const s = localStorage.getItem(STORAGE_KEY); if (s) seed = JSON.parse(s); } catch (e) {}
+              hydrateState(seed && seed.flights && seed.travelers ? seed : clone(DEFAULT_STATE));
+              applyUrlParams();
+              cacheLocal();
+              startCloudPolling();
+              pushCloudState();
+              return;
+            }
+          }
+        } catch (e) {}
       }
       try { const s = localStorage.getItem(STORAGE_KEY); if (s) { hydrateState(JSON.parse(s)); applyUrlParams(); return; } } catch (e) {}
       hydrateState(clone(DEFAULT_STATE));
       applyUrlParams();
     }
-    function saveState() { if (!isViewingShared) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} } updateKpis(); }
+    function saveState() {
+      cacheLocal();
+      updateKpis();
+      lastLocalMutationAt = Date.now();
+      if (cloudEnabled && !isViewingShared) scheduleCloudSave();
+    }
     function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.add("hidden"), 2500); }
     function copyText(text, msg) {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
@@ -1403,11 +1607,13 @@
 
     function renderPeopleBar() {
       const chips = document.getElementById("peopleChips");
-      chips.innerHTML = state.travelers.map(t => `<button type="button" data-tp="${esc(t.id)}" class="pchip ${enabledPeople.has(t.id)?"":"off"}"><span class="pdot" style="background:${personColor(t)}"></span>${esc(t.short||t.name)}</button>`).join("");
+      chips.innerHTML = state.travelers.map(t => `<button type="button" data-tp="${esc(t.id)}" style="--chip-color:${personColor(t)};" class="pchip ${enabledPeople.has(t.id)?"":"off"} ${chipAnimClass(t.id)}"><span class="pdot" style="background:${personColor(t)}"></span>${esc(t.short||t.name)}</button>`).join("");
       chips.querySelectorAll("[data-tp]").forEach(b => b.addEventListener("click", () => {
         const id = b.dataset.tp;
-        if (enabledPeople.has(id)) { if (enabledPeople.size > 1) enabledPeople.delete(id); else showToast("Keep at least 1 traveller on"); }
-        else enabledPeople.add(id);
+        let nextOn = enabledPeople.has(id);
+        if (enabledPeople.has(id)) { if (enabledPeople.size > 1) { enabledPeople.delete(id); nextOn = false; } else { showToast("Keep at least 1 traveller on"); return; } }
+        else { enabledPeople.add(id); nextOn = true; }
+        markPersonToggle(id, nextOn);
         render();
       }));
       document.getElementById("overlapOnlyToggle").checked = overlapOnly;
@@ -2063,7 +2269,7 @@
         <div class="grid-2">${state.travelers.filter(t => enabledPeople.has(t.id)).map(t => `<div class="card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;">
             <div><h3 style="display:inline-flex;align-items:center;gap:8px;"><span class="pdot" style="width:10px;height:10px;background:${personColor(t)}"></span>${esc(t.name)}</h3><div class="muted">${esc(t.role)}${t.pnr?` · PNR <strong class="mono" style="color:var(--ink);">${esc(t.pnr)}</strong>`:""}${t.expediaId?` · Expedia <span class="mono">${esc(t.expediaId)}</span>`:""}</div></div>
-            ${!["namgiao","carly","minh","paula"].includes(t.id)?`<button data-dp="${t.id}" class="btn btn-ghost btn-sm btn-danger no-print">Remove</button>`:""}
+            <button type="button" data-dp="${esc(t.id)}" class="btn btn-ghost btn-sm btn-danger no-print">Delete</button>
           </div>
           <div class="grid-2" style="gap:8px;margin-bottom:10px;">
             <label style="display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:var(--bg);font-size:12.5px;cursor:pointer;"><input type="checkbox" data-trp="${t.id}" ${t.passportOk?"checked":""} /><span>Passport valid past Oct 2027</span></label>
@@ -2085,7 +2291,7 @@
       el.querySelectorAll("[data-trv]").forEach(s => s.addEventListener("change", () => { const t = state.travelers.find(x => x.id === s.dataset.trv); if (t) { t.evisaStatus = s.value; saveState(); } }));
       el.querySelectorAll("[data-trs]").forEach(i => i.addEventListener("change", () => { const t = state.travelers.find(x => x.id === i.dataset.trs); if (t) { t.seatNote = i.value; saveState(); showToast("Saved"); } }));
       el.querySelectorAll("[data-trn]").forEach(i => i.addEventListener("change", () => { const t = state.travelers.find(x => x.id === i.dataset.trn); if (t) { t.notes = i.value; saveState(); showToast("Saved"); } }));
-      el.querySelectorAll("[data-dp]").forEach(b => b.addEventListener("click", () => { state.travelers = state.travelers.filter(x => x.id !== b.dataset.dp); enabledPeople.delete(b.dataset.dp); if (!enabledPeople.size) enabledPeople = new Set(allPersonIds()); saveState(); render(); showToast("Removed"); }));
+      el.querySelectorAll("[data-dp]").forEach(b => b.addEventListener("click", () => openDeleteTravellerModal(b.dataset.dp)));
     }
 
     // Google-style Flight Status & Gate Modal helpers
@@ -2849,7 +3055,7 @@
             </form>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding-top:8px;border-top:1px solid var(--idea-border);" class="no-print">
               <span class="muted">Who's interested:</span>
-              ${state.travelers.filter(t => enabledPeople.has(t.id)).map(t => `<button type="button" data-idea-person="${esc(idea.id)}:${esc(t.id)}" class="pchip ${ppl.includes(t.id)?"":"off"}" style="padding:2px 8px;font-size:11.5px;"><span class="pdot" style="width:6px;height:6px;background:${personColor(t)}"></span>${esc(t.short||t.name)}</button>`).join("")}
+              ${state.travelers.filter(t => enabledPeople.has(t.id)).map(t => `<button type="button" data-idea-person="${esc(idea.id)}:${esc(t.id)}" class="pchip ${ppl.includes(t.id)?"":"off"} ${chipAnimClass("idea:" + idea.id + ":" + t.id)}" style="--chip-color:${personColor(t)};padding:2px 8px;font-size:11.5px;"><span class="pdot" style="width:6px;height:6px;background:${personColor(t)}"></span>${esc(t.short||t.name)}</button>`).join("")}
             </div>
           </div>`;
         }).join("")}</div>` : `<div class="card card-idea muted" style="text-align:center;padding:22px;">No ideas match the active sub-tab, city, and traveller filters. Click <strong>+ Add Idea</strong> to add one!</div>`}
@@ -2870,7 +3076,9 @@
       el.querySelectorAll("[data-idea-person]").forEach(b => b.addEventListener("click", () => {
         const [iid, pid] = b.dataset.ideaPerson.split(":"), idea = state.ideas.find(x => x.id === iid); if (!idea) return;
         const ppl = new Set(normalizePeople(idea.people));
-        if (ppl.has(pid)) { if (ppl.size > 1) ppl.delete(pid); else showToast("Keep at least 1 traveller"); } else ppl.add(pid);
+        let nextOn = ppl.has(pid);
+        if (ppl.has(pid)) { if (ppl.size > 1) { ppl.delete(pid); nextOn = false; } else { showToast("Keep at least 1 traveller"); return; } } else { ppl.add(pid); nextOn = true; }
+        lastToggledPerson = { id: "idea:" + iid + ":" + pid, on: nextOn, at: Date.now() };
         idea.people = Array.from(ppl); saveState(); render();
       }));
       el.querySelectorAll("[data-idea-edit-price]").forEach(b => b.addEventListener("click", () => {
@@ -3038,7 +3246,7 @@
         <section class="people-bar no-print" aria-label="Filter packing list by traveller" style="margin-bottom:0;">
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;">
             <span class="eyebrow" style="margin-right:4px;">Show Packing For:</span>
-            ${state.travelers.map(t => `<button type="button" data-pk-person="${esc(t.id)}" class="pchip ${enabledPeople.has(t.id)?"":"off"}"><span class="pdot" style="background:${personColor(t)}"></span>${esc(t.short||t.name)}</button>`).join("")}
+            ${state.travelers.map(t => `<button type="button" data-pk-person="${esc(t.id)}" style="--chip-color:${personColor(t)};" class="pchip ${enabledPeople.has(t.id)?"":"off"} ${chipAnimClass(t.id)}"><span class="pdot" style="background:${personColor(t)}"></span>${esc(t.short||t.name)}</button>`).join("")}
           </div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
             <button type="button" id="packSelAllBtn" class="btn btn-sm">All</button>
@@ -3075,12 +3283,14 @@
 
       el.querySelectorAll("[data-pk-person]").forEach(b => b.addEventListener("click", () => {
         const id = b.dataset.pkPerson;
-        if (enabledPeople.has(id)) { if (enabledPeople.size > 1) enabledPeople.delete(id); else showToast("Keep at least 1 traveller on"); }
-        else enabledPeople.add(id);
+        let nextOn = enabledPeople.has(id);
+        if (enabledPeople.has(id)) { if (enabledPeople.size > 1) { enabledPeople.delete(id); nextOn = false; } else { showToast("Keep at least 1 traveller on"); return; } }
+        else { enabledPeople.add(id); nextOn = true; }
+        markPersonToggle(id, nextOn);
         render();
       }));
-      document.getElementById("packSelAllBtn").addEventListener("click", () => { enabledPeople = new Set(allPersonIds()); render(); });
-      document.getElementById("packSelCoreBtn").addEventListener("click", () => { enabledPeople = new Set(["namgiao","carly","minh"].filter(id => allPersonIds().includes(id))); render(); });
+      document.getElementById("packSelAllBtn").addEventListener("click", () => { enabledPeople = new Set(allPersonIds()); markPersonToggle("__preset__", true); render(); });
+      document.getElementById("packSelCoreBtn").addEventListener("click", () => { enabledPeople = new Set(["namgiao","carly","minh"].filter(id => allPersonIds().includes(id))); markPersonToggle("__preset__", true); render(); });
       document.getElementById("packGroupToggle").addEventListener("change", e => { packingGroupByPerson = e.target.checked; render(); });
       el.querySelectorAll("[data-pc]").forEach(b => b.addEventListener("click", () => { packingFilter = b.dataset.pc; render(); }));
       el.querySelectorAll("[data-pk]").forEach(cb => cb.addEventListener("change", () => { const p = state.packing.find(x => x.id === cb.dataset.pk); if (p) { p.packed = cb.checked; saveState(); render(); } }));
@@ -3131,22 +3341,23 @@
       return lines.join("\n");
     }
 
-    async function refreshShareLink() {
-      const inc = document.getElementById("shareIncludePnrs").checked, p = clone(state);
-      if (!inc) {
-        p.bookings.forEach(b => { b.pnr = "HIDDEN"; b.partnerPnr = ""; b.expediaId = "HIDDEN"; });
-        p.travelers.forEach(t => { t.pnr = "HIDDEN"; t.expediaId = "HIDDEN"; });
-        p.hotels.forEach(h => { if (h.confirmation) h.confirmation = "HIDDEN"; });
-        p.tickets.forEach(tk => { if (tk.ref) tk.ref = "HIDDEN"; });
-        p.boardingPasses = [];
-      }
-      const enc = await encodeStateForUrl(p);
-      const qs = buildViewQueryString();
-      const basePath = location.href.split("#")[0].split("?")[0];
-      document.getElementById("shareUrlInput").value = `${basePath}${qs ? "?" + qs : ""}#trip=${enc}`;
-      document.getElementById("shareHostNote").textContent = (location.protocol === "http:" || location.protocol === "https:")
-        ? "Copy and send this live URL — anyone in the family sees all travellers, overlaps, bookings & tickets."
-        : "Drop this single index.html onto Netlify Drop (app.netlify.com/drop) or GitHub Pages to turn this into a permanent https:// link you can text to family.";
+    function openDeleteTravellerModal(pid) {
+      if (state.travelers.length <= 1) { showToast("Keep at least 1 traveller on the trip"); return; }
+      const t = state.travelers.find(x => x.id === pid);
+      if (!t) return;
+      pendingDeleteTravellerId = pid;
+      document.getElementById("delTravName").textContent = t.name;
+      const inp = document.getElementById("delTravPinInput");
+      const err = document.getElementById("delTravPinErr");
+      inp.value = "";
+      inp.classList.remove("pin-shake");
+      err.classList.add("hidden");
+      document.getElementById("deleteTravellerModal").classList.remove("hidden");
+      setTimeout(() => inp.focus(), 40);
+    }
+    function closeDeleteTravellerModal() {
+      document.getElementById("deleteTravellerModal").classList.add("hidden");
+      pendingDeleteTravellerId = null;
     }
 
     document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
@@ -3155,14 +3366,8 @@
     window.addEventListener("popstate", () => { applyUrlParams(); render({ skipUrlSync: true }); });
     window.addEventListener("resize", () => positionTabIndicator(true));
     if (document.fonts && document.fonts.ready) { document.fonts.ready.then(() => positionTabIndicator(true)); }
-    const copyShortBtn = document.getElementById("copyShortViewBtn");
-    if (copyShortBtn) copyShortBtn.addEventListener("click", () => {
-      const qs = buildViewQueryString();
-      const basePath = location.href.split("#")[0].split("?")[0];
-      copyText(`${basePath}${qs ? "?" + qs : ""}`, "Short view link copied!");
-    });
-    document.getElementById("selAllPeopleBtn").addEventListener("click", () => { enabledPeople = new Set(allPersonIds()); render(); });
-    document.getElementById("selCoreFamilyBtn").addEventListener("click", () => { enabledPeople = new Set(["namgiao","carly","minh"].filter(id => allPersonIds().includes(id))); render(); });
+    document.getElementById("selAllPeopleBtn").addEventListener("click", () => { enabledPeople = new Set(allPersonIds()); markPersonToggle("__preset__", true); render(); });
+    document.getElementById("selCoreFamilyBtn").addEventListener("click", () => { enabledPeople = new Set(["namgiao","carly","minh"].filter(id => allPersonIds().includes(id))); markPersonToggle("__preset__", true); render(); });
     document.getElementById("overlapOnlyToggle").addEventListener("change", e => { overlapOnly = e.target.checked; render(); });
 
     const apf = document.getElementById("addPersonForm");
@@ -3175,9 +3380,23 @@
       enabledPeople.add(id); apf.reset(); apf.classList.add("hidden"); saveState(); render(); showToast(`Added ${full}`);
     });
 
-    document.getElementById("openShareBtn").addEventListener("click", async () => { document.getElementById("shareModal").classList.remove("hidden"); await refreshShareLink(); });
-    document.getElementById("closeShareModal").addEventListener("click", () => document.getElementById("shareModal").classList.add("hidden"));
-    document.getElementById("doneShareBtn").addEventListener("click", () => document.getElementById("shareModal").classList.add("hidden"));
+    document.getElementById("closeDelTravModal").addEventListener("click", closeDeleteTravellerModal);
+    document.getElementById("cancelDelTravBtn").addEventListener("click", closeDeleteTravellerModal);
+    document.getElementById("deleteTravellerModal").addEventListener("click", e => { if (e.target.id === "deleteTravellerModal") closeDeleteTravellerModal(); });
+    document.getElementById("deleteTravellerForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const inp = document.getElementById("delTravPinInput");
+      const err = document.getElementById("delTravPinErr");
+      if (inp.value.trim() !== DELETE_TRAVELLER_PIN) {
+        err.classList.remove("hidden");
+        inp.classList.remove("pin-shake"); void inp.offsetWidth; inp.classList.add("pin-shake");
+        inp.value = ""; inp.focus();
+        return;
+      }
+      const pid = pendingDeleteTravellerId;
+      closeDeleteTravellerModal();
+      if (pid) deleteTravellerById(pid);
+    });
     const closeBp = () => { document.getElementById("bpModal").classList.add("hidden"); activeBpId = null; };
     document.getElementById("closeBpModal").addEventListener("click", closeBp);
     document.getElementById("doneBpModal").addEventListener("click", closeBp);
@@ -3210,7 +3429,7 @@
       ].join("\n");
       copyText(text, "Flight gate & status copied!");
     });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") { closeBp(); closeFlightModal(); document.getElementById("shareModal").classList.add("hidden"); } });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { closeBp(); closeFlightModal(); closeDeleteTravellerModal(); } });
     document.getElementById("bpEditToggle").addEventListener("click", () => document.getElementById("bpEditForm").classList.toggle("hidden"));
     document.getElementById("bpEditCancel").addEventListener("click", () => document.getElementById("bpEditForm").classList.add("hidden"));
     document.getElementById("bpEditForm").addEventListener("submit", e => {
@@ -3227,10 +3446,7 @@
       await deletePassFile(id);
       closeBp(); saveState(); render(); showToast("Boarding pass deleted");
     });
-    document.getElementById("shareIncludePnrs").addEventListener("change", refreshShareLink);
-    document.getElementById("copyShareUrlBtn").addEventListener("click", () => copyText(document.getElementById("shareUrlInput").value, "Share link copied!"));
     document.getElementById("copySummaryBtn").addEventListener("click", () => copyText(buildFamilyTextSummary(true), "Family summary copied!"));
-    document.getElementById("modalCopyTextBtn").addEventListener("click", () => copyText(buildFamilyTextSummary(document.getElementById("shareIncludePnrs").checked), "Family text summary copied!"));
     document.getElementById("printBtn").addEventListener("click", () => window.print());
     document.getElementById("saveSharedBtn").addEventListener("click", () => { isViewingShared = false; saveState(); history.replaceState(null, "", location.href.split("#")[0]); document.getElementById("sharedBanner").classList.add("hidden"); showToast("Saved copy!"); });
     document.getElementById("dismissSharedBtn").addEventListener("click", () => document.getElementById("sharedBanner").classList.add("hidden"));
