@@ -52,8 +52,8 @@
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
+    html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
+    body { max-width: 100%; overflow-x: clip;
       position: relative;
       min-height: 100vh;
       margin: 0;
@@ -159,26 +159,6 @@
     .btn-ghost:hover { color: var(--ink); background: var(--surface-soft); }
     .btn-danger:hover { color: var(--error); }
 
-    /* KPI Strip */
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-top: 14px; }
-    @media (min-width: 720px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-    .kpi-card {
-      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.85); border-radius: var(--radius-md); padding: 12px 14px;
-      box-shadow: 0 4px 16px rgba(23, 33, 30, 0.06);
-      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
-      animation: kpiEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    .kpi-card:nth-child(1) { animation-delay: 40ms; }
-    .kpi-card:nth-child(2) { animation-delay: 95ms; }
-    .kpi-card:nth-child(3) { animation-delay: 150ms; }
-    .kpi-card:nth-child(4) { animation-delay: 205ms; }
-    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(23, 33, 30, 0.09); }
-    .kpi-label { font-size: 12px; color: var(--ink-muted); }
-    .kpi-val { font-size: 16.5px; font-weight: 700; margin-top: 3px; }
-    .kpi-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .kpi-sub.ok { color: var(--success); font-weight: 500; }
-
     /* Global People Toggle Bar */
     .people-bar {
       background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -204,7 +184,6 @@
     }
     .pchip.chip-anim-on .pdot { animation: dotBounce 380ms cubic-bezier(0.34, 1.56, 0.64, 1); }
     .pchip.chip-anim-off { animation: chipPopOff 280ms cubic-bezier(0.4, 0, 0.2, 1); }
-    .kpi-pulse { animation: kpiPulse 380ms cubic-bezier(0.22, 1, 0.36, 1); }
     .pin-shake { animation: pinShake 320ms ease-in-out; border-color: var(--error) !important; }
     #syncBadge.is-ok { background: rgba(30, 107, 71, 0.32); border-color: rgba(167, 243, 208, 0.55); color: #ECFDF5; }
     #syncBadge.is-saving { background: rgba(180, 120, 20, 0.34); border-color: rgba(253, 230, 138, 0.55); color: #FFFBEB; }
@@ -227,12 +206,12 @@
     .tab-strip::-webkit-scrollbar { height: 4px; }
     .tab-strip::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
     .tab-indicator {
-      position: absolute; top: 6px; left: 0; height: calc(100% - 12px);
+      position: absolute; top: 0; left: 0;
       border-radius: 10px;
       background: linear-gradient(135deg, var(--primary), #276E5C);
       box-shadow: 0 3px 12px rgba(31, 91, 76, 0.28);
       z-index: 0; pointer-events: none; opacity: 0;
-      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1), height 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
     }
     .tab-indicator.ready { opacity: 1; }
     .tab-indicator.no-anim { transition: none !important; }
@@ -246,6 +225,16 @@
     .tab-btn:active { transform: scale(0.97); }
     .tab-btn.active { background: transparent; color: var(--primary-fg); box-shadow: none; }
     .tab-strip:not(.has-indicator) .tab-btn.active { background: var(--primary); box-shadow: 0 2px 8px rgba(31, 91, 76, 0.26); }
+    @media (max-width: 760px) {
+      .tab-strip {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px; overflow-x: visible; white-space: normal; padding: 5px;
+      }
+      .tab-btn {
+        width: 100%; padding: 7px 5px; font-size: 11.5px; line-height: 1.22;
+        text-align: center; display: flex; align-items: center; justify-content: center; white-space: normal;
+      }
+    }
 
     /* Layout & Cards */
     .stack { display: flex; flex-direction: column; gap: 18px; }
@@ -378,6 +367,29 @@
     .detail-event {
       background: var(--bg); border: 1px solid var(--border); border-left-width: 4px;
       border-radius: 10px; padding: 11px 13px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .detail-event .pill { white-space: nowrap; flex-shrink: 0; }
+    .overlap-table { width: 100%; }
+    @media (min-width: 720px) { .overlap-table { min-width: 620px; } }
+    @media (max-width: 720px) {
+      .container { padding: 14px 10px 40px; }
+      .hero-banner { padding: 18px 16px 16px; border-radius: 16px; }
+      .people-bar { padding: 10px 12px; gap: 8px; }
+      .card { padding: 13px 12px; }
+      .cal-card-wrap { padding: 10px 8px !important; }
+      .agenda-shell { padding: 10px; }
+      .seg-btn { padding: 4px 8px; font-size: 11.5px; }
+      .cal-scroll { overflow-x: visible; }
+      .cal-inner { min-width: 0; width: 100%; }
+      .cal-weekdays { gap: 2px; font-size: 10px; margin-bottom: 4px; }
+      .cal-grid { gap: 2px; }
+      .cal-cell { padding: 3px 2px; min-height: 64px; border-radius: 7px; gap: 2px; }
+      .cal-top { font-size: 9.5px; line-height: 1.1; gap: 1px; white-space: nowrap; }
+      .cal-split-txt { display: none; }
+      .cal-chip { font-size: 9px; line-height: 1.15; padding: 1.5px 2.5px; border-radius: 4px; border-left-width: 2px; gap: 1px; }
+      .cal-chip .pdot { width: 4px !important; height: 4px !important; }
+      .cal-more-lbl { font-size: 9px !important; padding-left: 1px !important; }
+      th, td { padding: 7px 6px; font-size: 11px; }
     }
     .de-flight { border-left-color: var(--c-flight); }
     .de-hotel  { border-left-color: var(--c-hotel); }
@@ -593,7 +605,6 @@
     @keyframes chipPopOff { 0% { transform: scale(1); opacity: 1; } 45% { transform: scale(0.88); opacity: 0.42; } 100% { transform: scale(1); opacity: 0.48; } }
     @keyframes chipRingPulse { 0% { opacity: 0.85; transform: scale(0.95); } 100% { opacity: 0; transform: scale(1.22); } }
     @keyframes dotBounce { 0% { transform: scale(0.5); } 55% { transform: scale(1.45); } 100% { transform: scale(1); } }
-    @keyframes kpiPulse { 0% { transform: scale(1); box-shadow: 0 4px 16px rgba(23, 33, 30, 0.06); } 45% { transform: translateY(-2px) scale(1.02); box-shadow: 0 0 0 3px rgba(31, 91, 76, 0.22), 0 10px 24px rgba(31, 91, 76, 0.14); } 100% { transform: scale(1); box-shadow: 0 4px 16px rgba(23, 33, 30, 0.06); } }
     @keyframes pinShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
     @keyframes expandReveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes dayPanelPulse { 0% { box-shadow: var(--shadow-sm); } 40% { box-shadow: 0 0 0 3px rgba(31, 91, 76, 0.28), 0 10px 26px rgba(31, 91, 76, 0.14); } 100% { box-shadow: var(--shadow-sm); } }
@@ -609,7 +620,7 @@
       .hero-banner .eyebrow { color: #5C6863 !important; }
       .hero-banner h1 { color: #17211E !important; text-shadow: none !important; }
       .hero-banner .header-meta, .hero-banner .header-meta strong, .hero-banner .pill { color: #17211E !important; background: #FFFFFF !important; border-color: #D3C9B8 !important; }
-      .card, .kpi-card { background: #FFFFFF !important; box-shadow: none !important; backdrop-filter: none !important; break-inside: avoid; }
+      .card { background: #FFFFFF !important; box-shadow: none !important; backdrop-filter: none !important; break-inside: avoid; }
     }
   </style>
 </head>
@@ -645,28 +656,6 @@
         </div>
       </div>
 
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">Travellers Shown</div>
-          <div id="kpiTravellers" class="kpi-val tabular">4 / 4 People</div>
-          <div id="kpiTravellersSub" class="kpi-sub">Namgiao, Carly, Minh &amp; Paula</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Confirmed Flights</div>
-          <div id="kpiFlightTotal" class="kpi-val tabular">6 Flight Legs</div>
-          <div id="kpiFlightSub" class="kpi-sub ok">2 bookings · Ticketed Dec 30</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Hotel Nights Booked</div>
-          <div id="kpiHotels" class="kpi-val tabular">0 / 21 nights</div>
-          <div class="kpi-sub">Mar 24 – Apr 14 coverage</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Days Together (Overlap)</div>
-          <div id="kpiOverlap" class="kpi-val tabular">23 together</div>
-          <div class="kpi-sub">Among toggled-on travellers</div>
-        </div>
-      </div>
     </header>
 
     <!-- Multi-Person Toggle Bar -->
@@ -1355,6 +1344,7 @@
         preview.innerHTML = `<div style="text-align:center;padding:14px;" class="muted">Metadata-only pass entry (no barcode image/PDF attached yet). Attach a screenshot or PDF via <strong>+ Pass</strong> to view it here.</div>`;
       }
     }
+    function defaultCalViewMode() { return (typeof window !== "undefined" && window.innerWidth < 768) ? "agenda" : "grid"; }
     function applyUrlParams() {
       if (!state || !Array.isArray(state.travelers)) return;
       let params;
@@ -1372,7 +1362,7 @@
       const ov = params.get("overlap");
       overlapOnly = (ov === "1" || ov === "true");
       const view = (params.get("view") || "").toLowerCase();
-      calViewMode = ["grid", "overlap", "agenda"].includes(view) ? view : "grid";
+      calViewMode = ["grid", "overlap", "agenda"].includes(view) ? view : defaultCalViewMode();
       const filt = (params.get("filter") || "").toLowerCase();
       calFilter = ["all", "flight", "hotel", "train", "ticket", "idea"].includes(filt) ? filt : "all";
       const day = params.get("day") || "";
@@ -1395,7 +1385,7 @@
       }
       if (overlapOnly) params.set("overlap", "1");
       if (activeTab === "calendar") {
-        if (calViewMode && calViewMode !== "grid") params.set("view", calViewMode);
+        if (calViewMode && calViewMode !== defaultCalViewMode()) params.set("view", calViewMode);
         if (calFilter && calFilter !== "all") params.set("filter", calFilter);
         if (selectedDate && selectedDate !== "2027-03-23") params.set("day", selectedDate);
       } else if (activeTab === "ideas") {
@@ -1424,7 +1414,8 @@
       strip.classList.add("has-indicator");
       if (instant) ind.classList.add("no-anim");
       ind.style.width = activeBtn.offsetWidth + "px";
-      ind.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+      ind.style.height = activeBtn.offsetHeight + "px";
+      ind.style.transform = `translate3d(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px, 0)`;
       ind.classList.add("ready");
       if (instant) {
         void ind.offsetWidth;
@@ -1434,9 +1425,6 @@
     }
     function markPersonToggle(id, isOn) {
       lastToggledPerson = { id, on: !!isOn, at: Date.now() };
-      const kpi = document.getElementById("kpiTravellers");
-      const card = kpi && typeof kpi.closest === "function" ? kpi.closest(".kpi-card") : null;
-      if (card) { card.classList.remove("kpi-pulse"); void card.offsetWidth; card.classList.add("kpi-pulse"); }
     }
     function chipAnimClass(id) {
       if (!lastToggledPerson.id || lastToggledPerson.id !== id) return "";
@@ -1651,24 +1639,10 @@
     }
 
     function updateKpis() {
+      const badge = document.getElementById("countdownBadge");
+      if (!badge) return;
       const days = Math.ceil((new Date("2027-03-23T11:10:00-05:00") - new Date()) / 86400000);
-      document.getElementById("countdownBadge").textContent = days > 0 ? `${days} days to departure` : days === 0 ? "Departure day!" : "Trip underway";
-      const shown = state.travelers.filter(t => enabledPeople.has(t.id));
-      document.getElementById("kpiTravellers").textContent = `${shown.length} / ${state.travelers.length} People`;
-      document.getElementById("kpiTravellersSub").textContent = shown.map(t => t.short || t.name).join(", ");
-      const activeBookings = state.bookings.filter(b => matchesActivePeople(b.people));
-      const activeFlights = state.flights.filter(f => matchesActivePeople(f.people)).length;
-      document.getElementById("kpiFlightTotal").textContent = `${activeFlights} Flight Leg${activeFlights === 1 ? "" : "s"}`;
-      const tkBooked = state.tickets.filter(t => matchesActivePeople(t.people) && (t.status === "Confirmed" || t.status === "Booked")).length;
-      const pnrs = activeBookings.map(b => b.pnr).filter(Boolean);
-      const pnrLabel = pnrs.length ? pnrs.join(" · ") : `${activeBookings.length} booking${activeBookings.length === 1 ? "" : "s"}`;
-      document.getElementById("kpiFlightSub").textContent = tkBooked ? `${pnrLabel} + ${tkBooked} ticket(s)` : `${pnrLabel} · Ticketed Dec 30`;
-      const bookedNights = state.hotels.filter(h => h.status === "Booked" && matchesActivePeople(h.people)).reduce((s,h) => s + nightsBetween(h.checkIn, h.checkOut), 0);
-      document.getElementById("kpiHotels").textContent = `${bookedNights} / 21 nights`;
-      const tripDays = getCalendarDays().filter(d => d.inTrip);
-      let tog = 0, spl = 0;
-      tripDays.forEach(d => { const ov = getDayOverlapStatus(d.iso); if (ov.status === "together") tog++; else if (ov.status === "split") spl++; });
-      document.getElementById("kpiOverlap").textContent = enabledPeople.size <= 1 ? "1 person active" : `${tog} together${spl ? ` · ${spl} split` : ""}`;
+      badge.textContent = days > 0 ? `${days} days to departure` : days === 0 ? "Departure day!" : "Trip underway";
     }
 
     function render(opts = {}) {
@@ -1757,7 +1731,7 @@
         return `<button type="button" data-cd="${d.iso}" class="cal-cell ${d.iso===sel.iso?"selected":""} ${d.inTrip?"":"outside"}">
           <div class="cal-top">
             <span class="tabular" style="${d.iso===sel.iso?"color:var(--primary)":""}">${d.dayNum===1||d.iso==="2027-03-21"||d.iso==="2027-03-23"?`${d.monthShort} ${d.dayNum}`:d.dayNum}</span>
-            ${d.inTrip && enabledPeople.size > 1 && ov.status === "split" ? `<span style="color:var(--warning);font-size:11px;" title="${esc(ov.detail)}">⇄ Split</span>` : ""}
+            ${d.inTrip && enabledPeople.size > 1 && ov.status === "split" ? `<span style="color:var(--warning);font-size:11px;" title="${esc(ov.detail)}">⇄<span class="cal-split-txt"> Split</span></span>` : ""}
             ${d.inTrip && enabledPeople.size > 1 && ov.status === "together" ? `<span style="color:var(--success);font-size:11px;" title="All together">✓</span>` : ""}
           </div>
           <div style="display:flex;flex-direction:column;gap:3px;width:100%;min-width:0;">
@@ -1766,7 +1740,7 @@
               const isPartial = enabledPeople.size > 1 && activeOnEv.length < enabledPeople.size;
               return `<div class="cal-chip ${isIdea(ev) ? "cal-chip-idea" : `cal-chip-${ev.kind}`}" title="${esc(ev.title)}${isIdea(ev)?" (Idea)":""}"><span class="truncate" style="width:100%;">${ev.icon} ${esc(ev.chip)}</span>${isPartial ? `<div style="display:flex;align-items:center;gap:3px;">${renderPeopleDots(ev.people)}</div>` : ""}</div>`;
             }).join("")}
-            ${filtered.length > 3 ? `<div class="muted" style="font-size:11px;padding-left:3px;">+${filtered.length-3} more</div>` : ""}
+            ${filtered.length > 3 ? `<div class="muted cal-more-lbl" style="font-size:11px;padding-left:3px;">+${filtered.length-3} more</div>` : ""}
             ${showGap ? `<div class="cal-chip cal-chip-gap" title="${esc(noHotelLabel)} booked for this night"><span class="truncate" style="width:100%;">⚠ ${esc(noHotelLabel)}</span></div>` : ""}
           </div>
         </button>`;
@@ -1778,7 +1752,7 @@
           <div style="display:flex;gap:12px;font-size:12px;font-weight:600;"><span style="color:var(--success);">✓ Together</span><span style="color:var(--warning);">⇄ Split</span><span style="color:var(--idea-ink);">● Idea</span><span style="color:var(--error);">⚠ No hotel</span></div>
         </div>
         <div class="table-wrap">
-          <table style="min-width:620px;">
+          <table class="overlap-table">
             <thead><tr><th style="width:120px;">Date</th>${actTrav.map(t => `<th><span style="display:inline-flex;align-items:center;gap:6px;color:var(--ink);"><span class="pdot" style="background:${personColor(t)}"></span>${esc(t.short||t.name)}</span></th>`).join("")}<th style="width:118px;">Overlap</th></tr></thead>
             <tbody>
               ${days.filter(d => d.inTrip).map(d => {
@@ -1881,9 +1855,9 @@
         <div class="cal-layout ${calViewMode === "agenda" ? "is-agenda" : ""}">
           <div id="calMainView">
             ${calViewMode === "overlap" ? renderOverlap() : calViewMode === "agenda" ? renderAgenda() : `
-              <div class="card" style="padding:14px 16px;">
+              <div class="card cal-card-wrap" style="padding:14px 16px;">
                 <div class="card-header" style="margin-bottom:10px;">
-                  <div><h2 style="font-size:15px;">March – April 2027 · Dots show who is on each item</h2><div class="mobile-cal-hint">Swipe calendar ↔ · Tap any day for full summary below</div></div>
+                  <div><h2 style="font-size:15px;">March – April 2027 · Dots show who is on each item</h2><div class="mobile-cal-hint">Tap any day for full summary below</div></div>
                   <div style="display:flex;gap:12px;font-size:12px;font-weight:600;"><span style="color:var(--success);">✓ Together</span><span style="color:var(--warning);">⇄ Split</span></div>
                 </div>
                 <div class="cal-legend">
@@ -3098,7 +3072,7 @@
           <div class="idea-quick-box">
             <div style="font-size:12px;font-weight:700;color:var(--idea-ink);margin-bottom:6px;">⚡ Quick Add from Link or Description — paste a URL OR describe a place, restaurant, or activity</div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <input id="ideaQuickInput" type="text" placeholder="Paste a URL (YouTube, blog, Maps) OR type e.g. 'Cu Chi Tunnels half-day tour' or 'Pizza 4P's Ben Thanh Ho Chi Minh City'" style="flex:1;min-width:220px;" />
+              <input id="ideaQuickInput" type="text" placeholder="Paste a URL (YouTube, blog, Maps) OR type e.g. 'Cu Chi Tunnels half-day tour' or 'Pizza 4P's Ben Thanh Ho Chi Minh City'" style="flex:1;min-width:150px;max-width:100%;" />
               <button type="button" id="ideaAutoFillBtn" class="btn btn-sm" style="background:var(--c-idea);border-color:var(--c-idea);color:#FFFFFF;flex-shrink:0;">✨ Auto-Fill</button>
             </div>
             <div id="ideaFetchStatus" class="muted hidden" style="margin-top:6px;font-size:12px;"></div>
@@ -3121,7 +3095,7 @@
               <div style="font-size:12px;font-weight:700;color:var(--idea-ink);">🔗 Reference Sites (auto-filled or add your own)</div>
               <div id="ideaRefsList" style="display:flex;flex-wrap:wrap;gap:6px;"><span class="muted" style="font-size:12px;">No reference links yet — use Auto-Fill above or add a link below.</span></div>
               <div style="display:flex;flex-wrap:wrap;gap:7px;">
-                <input id="ideaCustomRefUrl" type="text" placeholder="Optional: add another reference website URL..." style="flex:1;min-width:190px;" />
+                <input id="ideaCustomRefUrl" type="text" placeholder="Optional: add another reference website URL..." style="flex:1;min-width:150px;max-width:100%;" />
                 <button type="button" id="ideaAddRefBtn" class="btn btn-sm" style="border-color:var(--idea-border);color:var(--idea-ink);flex-shrink:0;">+ Add Link</button>
               </div>
             </div>
@@ -3326,7 +3300,7 @@
         const oid = ownerId(p);
         const t = state.travelers.find(x => x.id === oid);
         return `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;padding:10px 0;">
-          <label style="display:flex;align-items:center;gap:9px;flex:1;min-width:200px;cursor:pointer;">
+          <label style="display:flex;align-items:center;gap:9px;flex:1;min-width:0;max-width:100%;cursor:pointer;">
             <input type="checkbox" data-pk="${esc(p.id)}" ${p.packed?"checked":""} />
             ${(!hideOwnerBadge && t) ? `<span class="pill" style="font-size:11px;padding:1px 8px;flex-shrink:0;"><span class="pdot" style="width:6px;height:6px;background:${personColor(t)}"></span>${esc(t.short||t.name)}</span>` : ""}
             <span class="${p.packed?"done-text":""}">${esc(p.item)}</span>
@@ -3385,7 +3359,7 @@
             ${state.travelers.map(t => `<label class="pill" style="cursor:pointer;"><input type="checkbox" name="people" value="${esc(t.id)}" ${enabledPeople.has(t.id)?"checked":""} /><span class="pdot" style="background:${personColor(t)}"></span>${esc(t.short||t.name)}</label>`).join("")}
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <input name="item" type="text" required placeholder="Add packing item..." style="flex:1;min-width:200px;" />
+            <input name="item" type="text" required placeholder="Add packing item..." style="flex:1;min-width:150px;max-width:100%;" />
             <select name="cat" style="width:auto;"><option>Documents &amp; Tech</option><option>Minh — Flight Carry-On</option><option>Minh — Vietnam Weather</option><option>Adults &amp; Health</option><option>Personal &amp; Clothes</option></select>
             <button type="submit" class="btn btn-primary btn-sm">Add</button>
           </div>
