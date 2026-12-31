@@ -255,7 +255,8 @@
     @media (min-width: 1020px) { .grid-2-xl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .grid-3 { display: grid; grid-template-columns: 1fr; gap: 14px; }
     @media (min-width: 680px) { .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    .cal-layout { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+    .cal-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+    .cal-layout > * { min-width: 0; }
     @media (min-width: 1040px) { .cal-layout { grid-template-columns: minmax(0, 1fr) 315px; } }
 
     .card {
@@ -281,18 +282,44 @@
     .agenda-day-card {
       background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
       border: 1px solid rgba(229, 222, 209, 0.88); border-left: 3.5px solid transparent;
-      border-radius: 13px; padding: 13px 15px; cursor: pointer;
+      border-radius: 13px; padding: 13px 15px; cursor: pointer; scroll-margin-top: 12px;
       box-shadow: 0 2px 8px rgba(23, 33, 30, 0.04);
       transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms ease, box-shadow 170ms ease, background 150ms ease;
     }
     .agenda-day-card:hover { transform: translateY(-1px); border-color: rgba(31, 91, 76, 0.55); background: rgba(255, 255, 255, 0.94); box-shadow: 0 6px 18px rgba(31, 91, 76, 0.09); }
     .agenda-day-card.selected { border-color: var(--primary); border-left-color: var(--primary); background: rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 2px rgba(31, 91, 76, 0.16), 0 6px 18px rgba(31, 91, 76, 0.09); }
+    .agenda-expand-cue {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600;
+      color: var(--primary); background: rgba(31, 91, 76, 0.08); border: 1px solid rgba(31, 91, 76, 0.16);
+      border-radius: 999px; padding: 2px 8px;
+    }
+    .mobile-day-expand {
+      margin-top: 10px; padding-top: 12px; border-top: 1px dashed var(--border);
+      cursor: default; display: flex; flex-direction: column; gap: 10px;
+    }
+    .mobile-expand-in { animation: expandReveal 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .mobile-expand-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 8px; border-top: 1px solid var(--border);
+    }
+    .mobile-only-inline { display: inline-flex; }
+    .mobile-cal-hint { display: block; font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
+    .day-panel-pulse { animation: dayPanelPulse 520ms cubic-bezier(0.22, 1, 0.36, 1); }
+    @media (min-width: 1040px) {
+      .mobile-day-expand, .agenda-expand-cue, .mobile-only-inline, .mobile-cal-hint { display: none !important; }
+    }
+    @media (max-width: 1039px) {
+      .cal-layout.is-agenda .selected-day-card { display: none; }
+      .agenda-day-card.mobile-expanded .agenda-compact-preview { display: none; }
+      .agenda-day-card.mobile-expanded:hover { transform: none; }
+    }
     .day-badge {
       display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px;
       font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
       background: rgba(31, 91, 76, 0.10); color: var(--primary);
     }
-    .selected-day-card { position: relative; overflow: hidden; }
+    .selected-day-card { position: relative; overflow: hidden; scroll-margin-top: 14px; }
+    @media (min-width: 1040px) { .selected-day-card { position: sticky; top: 16px; } }
     .selected-day-card::before {
       content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
       background: url('vietnam-list-bg.jpg') center bottom / cover no-repeat;
@@ -568,6 +595,8 @@
     @keyframes dotBounce { 0% { transform: scale(0.5); } 55% { transform: scale(1.45); } 100% { transform: scale(1); } }
     @keyframes kpiPulse { 0% { transform: scale(1); box-shadow: 0 4px 16px rgba(23, 33, 30, 0.06); } 45% { transform: translateY(-2px) scale(1.02); box-shadow: 0 0 0 3px rgba(31, 91, 76, 0.22), 0 10px 24px rgba(31, 91, 76, 0.14); } 100% { transform: scale(1); box-shadow: 0 4px 16px rgba(23, 33, 30, 0.06); } }
     @keyframes pinShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+    @keyframes expandReveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes dayPanelPulse { 0% { box-shadow: var(--shadow-sm); } 40% { box-shadow: 0 0 0 3px rgba(31, 91, 76, 0.28), 0 10px 26px rgba(31, 91, 76, 0.14); } 100% { box-shadow: var(--shadow-sm); } }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -922,6 +951,7 @@
 
     const STORAGE_KEY = "vietnam_trip_2027_family_v3";
     let state = null, activeTab = "calendar", selectedDate = "2027-03-23", calFilter = "all", calViewMode = "grid";
+    let expandedAgendaIso = null, pendingMobileDayScroll = false, pendingMobileAgendaScroll = null;
     let enabledPeople = new Set(), overlapOnly = false, packingFilter = "All", isViewingShared = false;
     let packingGroupByPerson = false;
     let ideasSubTab = "all", ideasCityFilter = "All";
@@ -1348,6 +1378,7 @@
       const day = params.get("day") || "";
       if (/^\d{4}-\d{2}-\d{2}$/.test(day) && day >= "2027-03-21" && day <= "2027-04-17") selectedDate = day;
       else selectedDate = "2027-03-23";
+      expandedAgendaIso = (calViewMode === "agenda" && day && /^\d{4}-\d{2}-\d{2}$/.test(day)) ? selectedDate : null;
       const sub = (params.get("sub") || "").toLowerCase();
       ideasSubTab = ["all", "places", "restaurants", "things"].includes(sub) ? sub : "all";
       ideasCityFilter = params.get("city") || "All";
@@ -1679,10 +1710,44 @@
       const sel = days.find(d => d.iso === selectedDate) || days[2];
       const isIdea = ev => ev.status === "Idea";
       const matchesCalFilter = e => calFilter === "all" ? true : calFilter === "idea" ? isIdea(e) : e.kind === calFilter;
-      const selData = getEventsForDate(sel.iso);
-      const selFiltered = selData.events.filter(matchesCalFilter);
-      const selOv = getDayOverlapStatus(sel.iso);
       const actTrav = state.travelers.filter(t => enabledPeople.has(t.id));
+
+      const renderDaySummaryBody = d => {
+        const dayData = getEventsForDate(d.iso);
+        const dayFiltered = dayData.events.filter(matchesCalFilter);
+        const dayOv = getDayOverlapStatus(d.iso);
+        return `
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong>Who Is Where Today</strong>
+              ${dayOv.status==="together"?`<span style="color:var(--success);font-weight:600;">✓ All together</span>`:dayOv.status==="split"?`<span style="color:var(--warning);font-weight:600;">⇄ Split</span>`:`<span class="muted">${esc(dayOv.label)}</span>`}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              ${actTrav.map(t => { const s = getPersonDaySummary(t.id, d.iso); return `<div style="display:flex;justify-content:space-between;gap:8px;"><span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;"><span class="pdot" style="background:${personColor(t)}"></span>${esc(t.short||t.name)}</span><span class="muted truncate" style="max-width:175px;" title="${esc(s.locDisplay)}">${esc(s.locDisplay)}</span></div>`; }).join("")}
+            </div>
+          </div>
+
+          ${d.needsHotelNight && !dayData.hasBookedHotel ? `<div style="background:#FDF2F2;border:1px dashed #F1C5C2;border-left:4px solid var(--error);border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:12.5px;color:var(--error);font-weight:600;">⚠ ${esc(dayData.noHotelLabel)} booked for this night</div>` : ""}
+
+          ${dayFiltered.length ? `<div style="display:flex;flex-direction:column;gap:10px;">
+            ${dayFiltered.map(ev => {
+              const fModalKey = ev.flightId ? ev.flightId : (ev.kind === "flight" && ev.ticketId ? `ticket:${ev.ticketId}` : "");
+              return `<div class="detail-event ${isIdea(ev) ? "de-idea" : `de-${ev.kind}`} ${fModalKey ? "leg-clickable" : ""}" ${fModalKey ? `data-flight-modal="${esc(fModalKey)}" role="button" tabindex="0" title="Click for gate, terminal &amp; flight status"` : ""}>
+              <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+                <strong style="font-size:13.5px;">${ev.icon} ${esc(ev.title)}</strong>
+                <span class="pill ${ev.status==="Confirmed"||ev.status==="Booked"?"pill-success":ev.status==="Idea"?"pill-idea":""}">${esc(ev.status)}</span>
+              </div>
+              <div>${renderPeopleBadges(ev.people)}</div>
+              ${ev.time?`<div class="tabular" style="font-size:12.5px;font-weight:600;">${esc(ev.time)}</div>`:""}
+              ${ev.subtitle?`<div class="muted">${esc(ev.subtitle)}</div>`:""}
+              ${ev.ref?`<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;"><span class="muted">Ref: <strong class="mono" style="color:var(--ink);">${esc(ev.ref)}</strong></span><button data-copy="${esc(ev.ref)}" class="link-btn no-print" style="color:var(--primary);font-weight:600;">Copy</button></div>`:""}
+              ${ev.note?`<div class="muted" style="padding-top:6px;border-top:1px solid var(--border);">${esc(ev.note)}</div>`:""}
+              ${fModalKey ? `<div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;font-size:11.5px;color:var(--primary);font-weight:600;" class="no-print"><span>Gate &amp; status ›</span>${ev.ticketId?`<button data-dtk="${ev.ticketId}" class="link-btn" style="font-size:11.5px;">Remove ticket</button>`:""}</div>` : (ev.ticketId?`<div style="text-align:right;" class="no-print"><button data-dtk="${ev.ticketId}" class="link-btn" style="font-size:11.5px;">Remove ticket</button></div>`:"")}
+            </div>`;
+            }).join("")}
+          </div>` : `<div style="text-align:center;padding:16px;background:var(--bg);border:1px solid var(--border);border-radius:10px;" class="muted">No events for the selected traveller(s) on this date.<div style="margin-top:8px;"><button type="button" data-empty-day-add="${d.iso}" class="btn btn-primary btn-sm no-print">+ Add Ticket, Train, or Hotel</button></div></div>`}
+        `;
+      };
 
       const renderCell = d => {
         const { events, hasBookedHotel, noHotelLabel } = getEventsForDate(d.iso);
@@ -1750,7 +1815,8 @@
               const { events, hasBookedHotel, noHotelLabel } = getEventsForDate(d.iso);
               const filtered = events.filter(matchesCalFilter);
               const ov = getDayOverlapStatus(d.iso);
-              return `<div data-cd="${d.iso}" class="agenda-day-card ${d.iso===sel.iso?"selected":""}">
+              const isExpanded = expandedAgendaIso === d.iso;
+              return `<div data-cd="${d.iso}" class="agenda-day-card ${d.iso===sel.iso?"selected":""} ${isExpanded?"mobile-expanded":""}">
                 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:8px;">
                   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
                     <span class="day-badge tabular">Day ${idx + 1}</span>
@@ -1759,9 +1825,19 @@
                   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;">
                     ${ov.status==="together"?`<span style="color:var(--success);font-weight:600;">✓ All together</span>`:ov.status==="split"?`<span style="color:var(--warning);font-weight:600;">⇄ ${esc(ov.detail)}</span>`:""}
                     ${d.needsHotelNight && !hasBookedHotel ? `<span class="pill pill-err" style="font-size:11px;padding:2px 8px;">⚠ ${esc(noHotelLabel)} booked</span>` : ""}
+                    <span class="agenda-expand-cue no-print">${isExpanded ? "Hide ▴" : "Details ▾"}</span>
                   </div>
                 </div>
-                ${filtered.length ? `<div style="display:flex;flex-direction:column;gap:6px;">${filtered.map(ev => `<div class="cal-chip ${isIdea(ev) ? "cal-chip-idea" : `cal-chip-${ev.kind}`}" style="padding:6px 9px;flex-direction:column;align-items:flex-start;gap:2px;"><div style="display:flex;justify-content:space-between;width:100%;gap:8px;align-items:center;"><strong style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;">${ev.icon} ${esc(ev.title)}${isIdea(ev)?`<span class="pill pill-idea" style="font-size:10.5px;padding:1px 7px;">Idea</span>`:""}</strong>${renderPeopleDots(ev.people)}</div><div class="muted">${esc(ev.time)}${ev.ref?" · "+esc(ev.ref):""}</div></div>`).join("")}</div>` : `<div class="muted">Open day — click to add ticket or hotel</div>`}
+                <div class="agenda-compact-preview">
+                  ${filtered.length ? `<div style="display:flex;flex-direction:column;gap:6px;">${filtered.map(ev => `<div class="cal-chip ${isIdea(ev) ? "cal-chip-idea" : `cal-chip-${ev.kind}`}" style="padding:6px 9px;flex-direction:column;align-items:flex-start;gap:2px;"><div style="display:flex;justify-content:space-between;width:100%;gap:8px;align-items:center;"><strong style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;">${ev.icon} ${esc(ev.title)}${isIdea(ev)?`<span class="pill pill-idea" style="font-size:10.5px;padding:1px 7px;">Idea</span>`:""}</strong>${renderPeopleDots(ev.people)}</div><div class="muted">${esc(ev.time)}${ev.ref?" · "+esc(ev.ref):""}</div></div>`).join("")}</div>` : `<div class="muted">Open day — click to add ticket or hotel</div>`}
+                </div>
+                ${isExpanded ? `<div class="mobile-day-expand mobile-expand-in">
+                  ${renderDaySummaryBody(d)}
+                  <div class="mobile-expand-foot no-print">
+                    <button type="button" data-day-add="${d.iso}" class="btn btn-primary btn-sm">+ Add to ${fmtShortMonthDay(d.iso)}</button>
+                    <button type="button" data-collapse-day="${d.iso}" class="btn btn-ghost btn-sm">Collapse ▴</button>
+                  </div>
+                </div>` : ""}
               </div>`;
             }).join("")}
           </div>
@@ -1802,12 +1878,12 @@
           <div style="display:flex;justify-content:flex-end;margin-top:12px;"><button type="submit" class="btn btn-primary btn-sm">Save to Calendar</button></div>
         </form>
 
-        <div class="cal-layout">
-          <div>
+        <div class="cal-layout ${calViewMode === "agenda" ? "is-agenda" : ""}">
+          <div id="calMainView">
             ${calViewMode === "overlap" ? renderOverlap() : calViewMode === "agenda" ? renderAgenda() : `
               <div class="card" style="padding:14px 16px;">
                 <div class="card-header" style="margin-bottom:10px;">
-                  <div><h2 style="font-size:15px;">March – April 2027 · Dots show who is on each item</h2></div>
+                  <div><h2 style="font-size:15px;">March – April 2027 · Dots show who is on each item</h2><div class="mobile-cal-hint">Swipe calendar ↔ · Tap any day for full summary below</div></div>
                   <div style="display:flex;gap:12px;font-size:12px;font-weight:600;"><span style="color:var(--success);">✓ Together</span><span style="color:var(--warning);">⇄ Split</span></div>
                 </div>
                 <div class="cal-legend">
@@ -1826,48 +1902,38 @@
             `}
           </div>
 
-          <aside class="card selected-day-card" style="position:sticky;top:16px;">
+          <aside id="selectedDayPanel" class="card selected-day-card">
             <div class="card-header">
               <div><div class="eyebrow">Selected Day</div><h2 style="margin-top:2px;">${fmtPrettyDate(sel.iso)}</h2></div>
-              <div style="display:flex;gap:4px;" class="no-print"><button id="prevDayBtn" class="btn btn-sm">←</button><button id="nextDayBtn" class="btn btn-sm">→</button></div>
+              <div style="display:flex;gap:4px;align-items:center;" class="no-print"><button id="mobileBackToCalBtn" type="button" class="btn btn-sm mobile-only-inline" title="Back to calendar">↑ Calendar</button><button id="prevDayBtn" class="btn btn-sm">←</button><button id="nextDayBtn" class="btn btn-sm">→</button></div>
             </div>
-
-            <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                <strong>Who Is Where Today</strong>
-                ${selOv.status==="together"?`<span style="color:var(--success);font-weight:600;">✓ All together</span>`:selOv.status==="split"?`<span style="color:var(--warning);font-weight:600;">⇄ Split</span>`:`<span class="muted">${esc(selOv.label)}</span>`}
-              </div>
-              <div style="display:flex;flex-direction:column;gap:4px;">
-                ${actTrav.map(t => { const s = getPersonDaySummary(t.id, sel.iso); return `<div style="display:flex;justify-content:space-between;gap:8px;"><span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;"><span class="pdot" style="background:${personColor(t)}"></span>${esc(t.short||t.name)}</span><span class="muted truncate" style="max-width:175px;" title="${esc(s.locDisplay)}">${esc(s.locDisplay)}</span></div>`; }).join("")}
-              </div>
-            </div>
-
-            ${sel.needsHotelNight && !selData.hasBookedHotel ? `<div style="background:#FDF2F2;border:1px dashed #F1C5C2;border-left:4px solid var(--error);border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:12.5px;color:var(--error);font-weight:600;">⚠ ${esc(selData.noHotelLabel)} booked for this night</div>` : ""}
-
-            ${selFiltered.length ? `<div style="display:flex;flex-direction:column;gap:10px;">
-              ${selFiltered.map(ev => {
-                const fModalKey = ev.flightId ? ev.flightId : (ev.kind === "flight" && ev.ticketId ? `ticket:${ev.ticketId}` : "");
-                return `<div class="detail-event ${isIdea(ev) ? "de-idea" : `de-${ev.kind}`} ${fModalKey ? "leg-clickable" : ""}" ${fModalKey ? `data-flight-modal="${esc(fModalKey)}" role="button" tabindex="0" title="Click for gate, terminal &amp; flight status"` : ""}>
-                <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
-                  <strong style="font-size:13.5px;">${ev.icon} ${esc(ev.title)}</strong>
-                  <span class="pill ${ev.status==="Confirmed"||ev.status==="Booked"?"pill-success":ev.status==="Idea"?"pill-idea":""}">${esc(ev.status)}</span>
-                </div>
-                <div>${renderPeopleBadges(ev.people)}</div>
-                ${ev.time?`<div class="tabular" style="font-size:12.5px;font-weight:600;">${esc(ev.time)}</div>`:""}
-                ${ev.subtitle?`<div class="muted">${esc(ev.subtitle)}</div>`:""}
-                ${ev.ref?`<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;"><span class="muted">Ref: <strong class="mono" style="color:var(--ink);">${esc(ev.ref)}</strong></span><button data-copy="${esc(ev.ref)}" class="link-btn no-print" style="color:var(--primary);font-weight:600;">Copy</button></div>`:""}
-                ${ev.note?`<div class="muted" style="padding-top:6px;border-top:1px solid var(--border);">${esc(ev.note)}</div>`:""}
-                ${fModalKey ? `<div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;font-size:11.5px;color:var(--primary);font-weight:600;" class="no-print"><span>Gate &amp; status ›</span>${ev.ticketId?`<button data-dtk="${ev.ticketId}" class="link-btn" style="font-size:11.5px;">Remove ticket</button>`:""}</div>` : (ev.ticketId?`<div style="text-align:right;" class="no-print"><button data-dtk="${ev.ticketId}" class="link-btn" style="font-size:11.5px;">Remove ticket</button></div>`:"")}
-              </div>`;
-              }).join("")}
-            </div>` : `<div style="text-align:center;padding:16px;background:var(--bg);border:1px solid var(--border);border-radius:10px;" class="muted">No events for the selected traveller(s) on this date.<div style="margin-top:8px;"><button id="emptyDayAddBtn" class="btn btn-primary btn-sm no-print">+ Add Ticket, Train, or Hotel</button></div></div>`}
+            ${renderDaySummaryBody(sel)}
           </aside>
         </div>
       </div>`;
 
-      el.querySelectorAll("[data-cd]").forEach(b => b.addEventListener("click", () => { selectedDate = b.dataset.cd; render(); }));
+      el.querySelectorAll("[data-cd]").forEach(b => b.addEventListener("click", e => {
+        const iso = b.dataset.cd;
+        if (b.classList.contains("agenda-day-card")) {
+          if (e.target.closest(".mobile-day-expand")) return;
+          selectedDate = iso;
+          if (typeof window !== "undefined" && window.innerWidth < 1040) {
+            const willExpand = expandedAgendaIso !== iso;
+            expandedAgendaIso = willExpand ? iso : null;
+            if (willExpand) pendingMobileAgendaScroll = iso;
+          }
+          render();
+          return;
+        }
+        selectedDate = iso;
+        if (typeof window !== "undefined" && window.innerWidth < 1040 && (calViewMode === "grid" || calViewMode === "overlap")) {
+          pendingMobileDayScroll = true;
+        }
+        render();
+      }));
+      el.querySelectorAll("[data-collapse-day]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); expandedAgendaIso = null; render(); }));
       el.querySelectorAll("[data-cf]").forEach(b => b.addEventListener("click", () => { calFilter = b.dataset.cf; render(); }));
-      el.querySelectorAll("[data-cm]").forEach(b => b.addEventListener("click", () => { calViewMode = b.dataset.cm; render(); }));
+      el.querySelectorAll("[data-cm]").forEach(b => b.addEventListener("click", () => { calViewMode = b.dataset.cm; if (calViewMode === "agenda") expandedAgendaIso = null; render(); }));
       el.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => copyText(b.dataset.copy, `Copied ${b.dataset.copy}`)));
       el.querySelectorAll("[data-dtk]").forEach(b => b.addEventListener("click", () => { state.tickets = state.tickets.filter(x => x.id !== b.dataset.dtk); saveState(); render(); showToast("Removed"); }));
       el.querySelectorAll("[data-flight-modal]").forEach(box => {
@@ -1877,10 +1943,27 @@
       const idx = days.findIndex(d => d.iso === sel.iso);
       document.getElementById("prevDayBtn").addEventListener("click", () => { if (idx > 0) { selectedDate = days[idx-1].iso; render(); } });
       document.getElementById("nextDayBtn").addEventListener("click", () => { if (idx < days.length - 1) { selectedDate = days[idx+1].iso; render(); } });
+      const backBtn = document.getElementById("mobileBackToCalBtn");
+      if (backBtn) backBtn.addEventListener("click", () => {
+        const calMain = document.getElementById("calMainView");
+        if (calMain) calMain.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
 
       const form = document.getElementById("calQuickAddForm");
       document.getElementById("calQuickAddBtn").addEventListener("click", () => form.classList.toggle("hidden"));
-      const eb = document.getElementById("emptyDayAddBtn"); if (eb) eb.addEventListener("click", () => { form.classList.remove("hidden"); form.scrollIntoView({ behavior:"smooth", block:"nearest" }); });
+      el.querySelectorAll("[data-empty-day-add], [data-day-add]").forEach(btn => btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const targetIso = btn.dataset.emptyDayAdd || btn.dataset.dayAdd;
+        if (targetIso) {
+          selectedDate = targetIso;
+          const dateInput = form.querySelector('input[name="date"]');
+          if (dateInput) dateInput.value = targetIso;
+          const coInput = form.querySelector('input[name="checkOut"]');
+          if (coInput) coInput.value = dateToIso(new Date(isoToDate(targetIso).getTime() + 3 * 86400000));
+        }
+        form.classList.remove("hidden");
+        form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }));
       document.getElementById("cancelCalAdd").addEventListener("click", () => form.classList.add("hidden"));
       const ks = document.getElementById("calAddKind");
       const syncK = () => { const ih = ks.value === "hotel"; document.getElementById("calAddCheckoutWrap").classList.toggle("hidden", !ih); document.getElementById("calAddTimeWrap").classList.toggle("hidden", ih); };
@@ -1897,8 +1980,38 @@
           const tk = { id:"tk-"+Date.now(), type:kind, date, time:fd.get("time").trim()||"TBD", title:fd.get("title").trim(), city, operator:fd.get("operator").trim(), ref:fd.get("ref").trim(), seatInfo:fd.get("seatInfo").trim(), people:ppl, status, notes:fd.get("notes").trim() };
           state.tickets.push(tk);
         }
-        selectedDate = date; saveState(); render(); showToast("Saved to calendar & overlap view!");
+        selectedDate = date;
+        if (calViewMode === "agenda" && typeof window !== "undefined" && window.innerWidth < 1040) expandedAgendaIso = date;
+        saveState(); render(); showToast("Saved to calendar & overlap view!");
       });
+
+      if (pendingMobileDayScroll) {
+        pendingMobileDayScroll = false;
+        const panel = document.getElementById("selectedDayPanel");
+        if (panel) {
+          panel.classList.remove("day-panel-pulse");
+          void panel.offsetWidth;
+          panel.classList.add("day-panel-pulse");
+          setTimeout(() => { panel.classList.remove("day-panel-pulse"); }, 600);
+          const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (cb => setTimeout(cb, 0));
+          raf(() => panel.scrollIntoView({ behavior: "smooth", block: "start" }));
+        }
+      }
+      if (pendingMobileAgendaScroll) {
+        const targetIso = pendingMobileAgendaScroll;
+        pendingMobileAgendaScroll = null;
+        const card = el.querySelector(`.agenda-day-card[data-cd="${targetIso}"]`);
+        if (card) {
+          const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (cb => setTimeout(cb, 0));
+          raf(() => {
+            const rect = card.getBoundingClientRect();
+            const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+            if (rect.top < 8 || rect.top > vh * 0.65) {
+              card.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          });
+        }
+      }
     }
 
     function renderFlights(el) {
