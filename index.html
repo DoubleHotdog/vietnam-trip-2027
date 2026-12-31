@@ -107,7 +107,7 @@
     }
     .hero-banner::before {
       content: ""; position: absolute; inset: -4%;
-      background: #173F35 url('vietnam-bg.jpg') center 42% / cover no-repeat;
+      background: #173F35 url('vietnam-hue-banner.jpg') center 36% / cover no-repeat;
       animation: heroDrift 32s ease-in-out infinite alternate;
       z-index: 0;
     }
@@ -277,30 +277,105 @@
     }
     .agenda-day-card:hover { transform: translateY(-1px); border-color: rgba(31, 91, 76, 0.55); background: rgba(255, 255, 255, 0.94); box-shadow: 0 6px 18px rgba(31, 91, 76, 0.09); }
     .agenda-day-card.selected { border-color: var(--primary); border-left-color: var(--primary); background: rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 2px rgba(31, 91, 76, 0.16), 0 6px 18px rgba(31, 91, 76, 0.09); }
+    .agenda-day-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 8px; transition: background 240ms ease, color 220ms ease;
+    }
+    .agenda-head-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .agenda-expand-cue {
       display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600;
-      color: var(--primary); background: rgba(31, 91, 76, 0.08); border: 1px solid rgba(31, 91, 76, 0.16);
-      border-radius: 999px; padding: 2px 8px;
+      color: var(--primary); background: rgba(31, 91, 76, 0.08); border: 1px solid rgba(31, 91, 76, 0.18);
+      border-radius: 999px; padding: 3px 9px; white-space: nowrap;
+      transition: background 200ms ease, color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 180ms ease;
     }
+    .agenda-expand-cue .cue-arrow {
+      display: inline-block; font-size: 10px; line-height: 1;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mobile-day-expand-wrap {
+      display: grid; grid-template-rows: 1fr; opacity: 1;
+      transition: grid-template-rows 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+    }
+    .mobile-day-expand-wrap.is-opening { grid-template-rows: 0fr; opacity: 0; }
+    .mobile-day-expand-wrap.is-closing {
+      grid-template-rows: 0fr; opacity: 0;
+      transition: grid-template-rows 240ms cubic-bezier(0.4, 0, 0.2, 1), opacity 180ms ease;
+    }
+    .mobile-day-expand-inner { overflow: hidden; min-height: 0; }
     .mobile-day-expand {
-      margin-top: 10px; padding-top: 12px; border-top: 1px dashed var(--border);
+      padding: 13px 12px 12px;
+      background: linear-gradient(180deg, #E6F4EE 0%, #F2FAF6 36%, #FBFDFC 100%);
       cursor: default; display: flex; flex-direction: column; gap: 10px;
     }
-    .mobile-expand-in { animation: expandReveal 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .mobile-day-expand .who-where-box {
+      background: #FFFFFF !important; border-color: rgba(31, 91, 76, 0.18) !important;
+      margin-bottom: 0 !important; box-shadow: 0 2px 8px rgba(23, 33, 30, 0.05);
+    }
+    .mobile-day-expand .no-hotel-banner { margin-bottom: 0 !important; }
+    .mobile-day-expand .detail-event:not(.de-idea) {
+      background: #FFFFFF; border-color: rgba(31, 91, 76, 0.15);
+      box-shadow: 0 2px 10px rgba(23, 33, 30, 0.05);
+    }
     .mobile-expand-foot {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding-top: 8px; border-top: 1px solid var(--border);
+      padding-top: 10px; margin-top: 2px; border-top: 1px solid rgba(31, 91, 76, 0.16);
     }
+    .mobile-collapse-btn {
+      background: #FFFFFF; border-color: rgba(31, 91, 76, 0.28); color: var(--primary);
+    }
+    .mobile-collapse-btn:hover { background: #EDF6F2; }
     .mobile-only-inline { display: inline-flex; }
     .mobile-cal-hint { display: block; font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
     .day-panel-pulse { animation: dayPanelPulse 520ms cubic-bezier(0.22, 1, 0.36, 1); }
     @media (min-width: 1040px) {
-      .mobile-day-expand, .agenda-expand-cue, .mobile-only-inline, .mobile-cal-hint { display: none !important; }
+      .mobile-day-expand-wrap, .mobile-day-expand, .agenda-expand-cue, .mobile-only-inline, .mobile-cal-hint { display: none !important; }
     }
     @media (max-width: 1039px) {
       .cal-layout.is-agenda .selected-day-card { display: none; }
+      .agenda-list.has-expanded .agenda-day-card:not(.mobile-expanded) {
+        opacity: 0.66; filter: saturate(0.84);
+      }
+      .agenda-day-card.mobile-expanded {
+        padding: 0; overflow: hidden;
+        border: 2px solid var(--primary); border-left-width: 2px;
+        background: #FFFFFF;
+        box-shadow: 0 14px 32px rgba(31, 91, 76, 0.22), 0 0 0 3px rgba(31, 91, 76, 0.13);
+      }
+      .agenda-day-card.mobile-expanded.is-just-expanded {
+        animation: expandedCardPop 380ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .agenda-day-card.mobile-expanded .agenda-day-head {
+        background: linear-gradient(135deg, #1F5B4C 0%, #2C7E69 100%);
+        color: #FFFFFF; padding: 12px 14px; margin-bottom: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      }
+      .agenda-day-card.mobile-expanded .agenda-day-head strong { color: #FFFFFF; }
+      .agenda-day-card.mobile-expanded .day-badge {
+        background: rgba(255, 255, 255, 0.22); color: #FFF8E7;
+        border: 1px solid rgba(255, 255, 255, 0.34);
+      }
+      .agenda-day-card.mobile-expanded .agenda-head-meta { display: none; }
+      .agenda-day-card.mobile-expanded .agenda-expand-cue {
+        background: #FFFFFF; color: var(--primary); border-color: rgba(255, 255, 255, 0.92);
+        font-weight: 700; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      }
+      .agenda-day-card.mobile-expanded .agenda-expand-cue .cue-arrow { transform: rotate(180deg); }
       .agenda-day-card.mobile-expanded .agenda-compact-preview { display: none; }
       .agenda-day-card.mobile-expanded:hover { transform: none; }
+      .agenda-day-card.is-just-expanded .mobile-day-expand > * {
+        animation: expandItemIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .agenda-day-card.is-just-expanded .mobile-day-expand > *:nth-child(1) { animation-delay: 45ms; }
+      .agenda-day-card.is-just-expanded .mobile-day-expand > *:nth-child(2) { animation-delay: 95ms; }
+      .agenda-day-card.is-just-expanded .mobile-day-expand > *:nth-child(3) { animation-delay: 145ms; }
+      .agenda-day-card.is-just-expanded .mobile-day-expand > *:nth-child(4) { animation-delay: 195ms; }
+      .agenda-day-card.is-just-expanded .mobile-day-expand .detail-event {
+        animation: expandItemIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .agenda-day-card.is-just-expanded .mobile-day-expand .detail-event:nth-child(1) { animation-delay: 120ms; }
+      .agenda-day-card.is-just-expanded .mobile-day-expand .detail-event:nth-child(2) { animation-delay: 175ms; }
+      .agenda-day-card.is-just-expanded .mobile-day-expand .detail-event:nth-child(3) { animation-delay: 230ms; }
+      .agenda-day-card.is-just-expanded .mobile-day-expand .detail-event:nth-child(4) { animation-delay: 285ms; }
     }
     .day-badge {
       display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px;
@@ -607,6 +682,8 @@
     @keyframes dotBounce { 0% { transform: scale(0.5); } 55% { transform: scale(1.45); } 100% { transform: scale(1); } }
     @keyframes pinShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
     @keyframes expandReveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes expandedCardPop { 0% { transform: scale(0.985); box-shadow: 0 2px 8px rgba(31, 91, 76, 0.08); } 55% { transform: scale(1.008); box-shadow: 0 18px 38px rgba(31, 91, 76, 0.28), 0 0 0 4px rgba(31, 91, 76, 0.18); } 100% { transform: scale(1); box-shadow: 0 14px 32px rgba(31, 91, 76, 0.22), 0 0 0 3px rgba(31, 91, 76, 0.13); } }
+    @keyframes expandItemIn { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
     @keyframes dayPanelPulse { 0% { box-shadow: var(--shadow-sm); } 40% { box-shadow: 0 0 0 3px rgba(31, 91, 76, 0.28), 0 10px 26px rgba(31, 91, 76, 0.14); } 100% { box-shadow: var(--shadow-sm); } }
 
     @media (prefers-reduced-motion: reduce) {
@@ -940,7 +1017,7 @@
 
     const STORAGE_KEY = "vietnam_trip_2027_family_v3";
     let state = null, activeTab = "calendar", selectedDate = "2027-03-23", calFilter = "all", calViewMode = "grid";
-    let expandedAgendaIso = null, pendingMobileDayScroll = false, pendingMobileAgendaScroll = null;
+    let expandedAgendaIso = null, justExpandedAgendaIso = null, agendaCollapseTimer = null, lastRenderedCalViewMode = null, pendingMobileDayScroll = false, pendingMobileAgendaScroll = null;
     let enabledPeople = new Set(), overlapOnly = false, packingFilter = "All", isViewingShared = false;
     let packingGroupByPerson = false;
     let ideasSubTab = "all", ideasCityFilter = "All";
@@ -1364,7 +1441,7 @@
       const view = (params.get("view") || "").toLowerCase();
       calViewMode = ["grid", "overlap", "agenda"].includes(view) ? view : defaultCalViewMode();
       const filt = (params.get("filter") || "").toLowerCase();
-      calFilter = ["all", "flight", "hotel", "train", "ticket", "idea"].includes(filt) ? filt : "all";
+      calFilter = ["all", "flight", "hotel", "train", "idea"].includes(filt) ? filt : "all";
       const day = params.get("day") || "";
       if (/^\d{4}-\d{2}-\d{2}$/.test(day) && day >= "2027-03-21" && day <= "2027-04-17") selectedDate = day;
       else selectedDate = "2027-03-23";
@@ -1691,7 +1768,7 @@
         const dayFiltered = dayData.events.filter(matchesCalFilter);
         const dayOv = getDayOverlapStatus(d.iso);
         return `
-          <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;">
+          <div class="who-where-box" style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
               <strong>Who Is Where Today</strong>
               ${dayOv.status==="together"?`<span style="color:var(--success);font-weight:600;">✓ All together</span>`:dayOv.status==="split"?`<span style="color:var(--warning);font-weight:600;">⇄ Split</span>`:`<span class="muted">${esc(dayOv.label)}</span>`}
@@ -1701,7 +1778,7 @@
             </div>
           </div>
 
-          ${d.needsHotelNight && !dayData.hasBookedHotel ? `<div style="background:#FDF2F2;border:1px dashed #F1C5C2;border-left:4px solid var(--error);border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:12.5px;color:var(--error);font-weight:600;">⚠ ${esc(dayData.noHotelLabel)} booked for this night</div>` : ""}
+          ${d.needsHotelNight && !dayData.hasBookedHotel ? `<div class="no-hotel-banner" style="background:#FDF2F2;border:1px dashed #F1C5C2;border-left:4px solid var(--error);border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:12.5px;color:var(--error);font-weight:600;">⚠ ${esc(dayData.noHotelLabel)} booked for this night</div>` : ""}
 
           ${dayFiltered.length ? `<div style="display:flex;flex-direction:column;gap:10px;">
             ${dayFiltered.map(ev => {
@@ -1776,7 +1853,9 @@
 
       const renderAgenda = () => {
         const tripDaysList = days.filter(d => d.inTrip);
-        return `<div class="agenda-shell subview-fade">
+        const animateShell = lastRenderedCalViewMode !== "agenda";
+        const hasExpanded = !!expandedAgendaIso;
+        return `<div class="agenda-shell ${animateShell ? "subview-fade" : ""}">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px 12px;">
             <div>
               <h2 style="margin:0;font-size:15.5px;color:var(--ink);">Trip Itinerary · List View</h2>
@@ -1784,34 +1863,37 @@
             </div>
             <span class="pill tabular" style="background:rgba(255,255,255,0.88);">${tripDaysList.length} days</span>
           </div>
-          <div class="stack" style="gap:10px;">
+          <div class="stack agenda-list ${hasExpanded ? "has-expanded" : ""}" style="gap:10px;">
             ${tripDaysList.map((d, idx) => {
               const { events, hasBookedHotel, noHotelLabel } = getEventsForDate(d.iso);
               const filtered = events.filter(matchesCalFilter);
               const ov = getDayOverlapStatus(d.iso);
               const isExpanded = expandedAgendaIso === d.iso;
-              return `<div data-cd="${d.iso}" class="agenda-day-card ${d.iso===sel.iso?"selected":""} ${isExpanded?"mobile-expanded":""}">
-                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:8px;">
+              const isJustExpanded = isExpanded && justExpandedAgendaIso === d.iso;
+              return `<div data-cd="${d.iso}" class="agenda-day-card ${d.iso===sel.iso?"selected":""} ${isExpanded?"mobile-expanded":""} ${isJustExpanded?"is-just-expanded":""}">
+                <div class="agenda-day-head">
                   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
                     <span class="day-badge tabular">Day ${idx + 1}</span>
                     <strong>${fmtPrettyDate(d.iso)}</strong>
                   </div>
                   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;">
-                    ${ov.status==="together"?`<span style="color:var(--success);font-weight:600;">✓ All together</span>`:ov.status==="split"?`<span style="color:var(--warning);font-weight:600;">⇄ ${esc(ov.detail)}</span>`:""}
-                    ${d.needsHotelNight && !hasBookedHotel ? `<span class="pill pill-err" style="font-size:11px;padding:2px 8px;">⚠ ${esc(noHotelLabel)} booked</span>` : ""}
-                    <span class="agenda-expand-cue no-print">${isExpanded ? "Hide ▴" : "Details ▾"}</span>
+                    <span class="agenda-head-meta">
+                      ${ov.status==="together"?`<span style="color:var(--success);font-weight:600;">✓ All together</span>`:ov.status==="split"?`<span style="color:var(--warning);font-weight:600;">⇄ ${esc(ov.detail)}</span>`:""}
+                      ${d.needsHotelNight && !hasBookedHotel ? `<span class="pill pill-err" style="font-size:11px;padding:2px 8px;">⚠ ${esc(noHotelLabel)} booked</span>` : ""}
+                    </span>
+                    <span class="agenda-expand-cue no-print">${isExpanded ? "Hide" : "Details"} <span class="cue-arrow">▾</span></span>
                   </div>
                 </div>
                 <div class="agenda-compact-preview">
                   ${filtered.length ? `<div style="display:flex;flex-direction:column;gap:6px;">${filtered.map(ev => `<div class="cal-chip ${isIdea(ev) ? "cal-chip-idea" : `cal-chip-${ev.kind}`}" style="padding:6px 9px;flex-direction:column;align-items:flex-start;gap:2px;"><div style="display:flex;justify-content:space-between;width:100%;gap:8px;align-items:center;"><strong style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;">${ev.icon} ${esc(ev.title)}${isIdea(ev)?`<span class="pill pill-idea" style="font-size:10.5px;padding:1px 7px;">Idea</span>`:""}</strong>${renderPeopleDots(ev.people)}</div><div class="muted">${esc(ev.time)}${ev.ref?" · "+esc(ev.ref):""}</div></div>`).join("")}</div>` : `<div class="muted">Open day — click to add ticket or hotel</div>`}
                 </div>
-                ${isExpanded ? `<div class="mobile-day-expand mobile-expand-in">
+                ${isExpanded ? `<div class="mobile-day-expand-wrap ${isJustExpanded ? "is-opening" : "is-open"}"><div class="mobile-day-expand-inner"><div class="mobile-day-expand">
                   ${renderDaySummaryBody(d)}
                   <div class="mobile-expand-foot no-print">
                     <button type="button" data-day-add="${d.iso}" class="btn btn-primary btn-sm">+ Add to ${fmtShortMonthDay(d.iso)}</button>
-                    <button type="button" data-collapse-day="${d.iso}" class="btn btn-ghost btn-sm">Collapse ▴</button>
+                    <button type="button" data-collapse-day="${d.iso}" class="btn btn-sm mobile-collapse-btn">Collapse ▴</button>
                   </div>
-                </div>` : ""}
+                </div></div></div>` : ""}
               </div>`;
             }).join("")}
           </div>
@@ -1821,7 +1903,7 @@
       el.innerHTML = `<div class="stack">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;" class="no-print">
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            ${[["all","All Items"],["flight","✈ Flights"],["hotel","🏨 Hotels"],["train","🚆 Trains"],["ticket","🎟 Tickets"],["idea","🟣 Ideas"]].map(([id,l]) => `<button data-cf="${id}" class="btn btn-sm ${calFilter===id?"btn-primary":""}">${l}</button>`).join("")}
+            ${[["all","All Items"],["flight","✈ Flights"],["hotel","🏨 Hotels"],["train","🚆 Trains"],["idea","🟣 Ideas"]].map(([id,l]) => `<button data-cf="${id}" class="btn btn-sm ${calFilter===id?"btn-primary":""}">${l}</button>`).join("")}
           </div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
             <div class="seg-bar">
@@ -1886,28 +1968,50 @@
         </div>
       </div>`;
 
+      const collapseAgendaSmoothly = (cardEl) => {
+        clearTimeout(agendaCollapseTimer); agendaCollapseTimer = null;
+        const reduced = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const wrap = cardEl ? cardEl.querySelector(".mobile-day-expand-wrap") : null;
+        if (!wrap || reduced) {
+          expandedAgendaIso = null; justExpandedAgendaIso = null; render(); return;
+        }
+        wrap.classList.remove("is-open", "is-opening");
+        wrap.classList.add("is-closing");
+        agendaCollapseTimer = setTimeout(() => {
+          agendaCollapseTimer = null;
+          expandedAgendaIso = null; justExpandedAgendaIso = null;
+          render();
+        }, 235);
+      };
+
       el.querySelectorAll("[data-cd]").forEach(b => b.addEventListener("click", e => {
         const iso = b.dataset.cd;
         if (b.classList.contains("agenda-day-card")) {
           if (e.target.closest(".mobile-day-expand")) return;
+          clearTimeout(agendaCollapseTimer); agendaCollapseTimer = null;
           selectedDate = iso;
           if (typeof window !== "undefined" && window.innerWidth < 1040) {
-            const willExpand = expandedAgendaIso !== iso;
-            expandedAgendaIso = willExpand ? iso : null;
-            if (willExpand) pendingMobileAgendaScroll = iso;
+            if (expandedAgendaIso === iso) {
+              collapseAgendaSmoothly(b);
+              return;
+            }
+            expandedAgendaIso = iso;
+            justExpandedAgendaIso = iso;
+            pendingMobileAgendaScroll = iso;
           }
           render();
           return;
         }
+        clearTimeout(agendaCollapseTimer); agendaCollapseTimer = null;
         selectedDate = iso;
         if (typeof window !== "undefined" && window.innerWidth < 1040 && (calViewMode === "grid" || calViewMode === "overlap")) {
           pendingMobileDayScroll = true;
         }
         render();
       }));
-      el.querySelectorAll("[data-collapse-day]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); expandedAgendaIso = null; render(); }));
+      el.querySelectorAll("[data-collapse-day]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); collapseAgendaSmoothly(b.closest(".agenda-day-card")); }));
       el.querySelectorAll("[data-cf]").forEach(b => b.addEventListener("click", () => { calFilter = b.dataset.cf; render(); }));
-      el.querySelectorAll("[data-cm]").forEach(b => b.addEventListener("click", () => { calViewMode = b.dataset.cm; if (calViewMode === "agenda") expandedAgendaIso = null; render(); }));
+      el.querySelectorAll("[data-cm]").forEach(b => b.addEventListener("click", () => { clearTimeout(agendaCollapseTimer); agendaCollapseTimer = null; calViewMode = b.dataset.cm; if (calViewMode === "agenda") { expandedAgendaIso = null; justExpandedAgendaIso = null; } render(); }));
       el.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => copyText(b.dataset.copy, `Copied ${b.dataset.copy}`)));
       el.querySelectorAll("[data-dtk]").forEach(b => b.addEventListener("click", () => { state.tickets = state.tickets.filter(x => x.id !== b.dataset.dtk); saveState(); render(); showToast("Removed"); }));
       el.querySelectorAll("[data-flight-modal]").forEach(box => {
@@ -1971,6 +2075,16 @@
           raf(() => panel.scrollIntoView({ behavior: "smooth", block: "start" }));
         }
       }
+      if (justExpandedAgendaIso) {
+        const animIso = justExpandedAgendaIso;
+        justExpandedAgendaIso = null;
+        const wrap = el.querySelector(`.agenda-day-card[data-cd="${animIso}"] .mobile-day-expand-wrap.is-opening`);
+        if (wrap) {
+          void wrap.offsetHeight;
+          const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (cb => setTimeout(cb, 0));
+          raf(() => { wrap.classList.remove("is-opening"); wrap.classList.add("is-open"); });
+        }
+      }
       if (pendingMobileAgendaScroll) {
         const targetIso = pendingMobileAgendaScroll;
         pendingMobileAgendaScroll = null;
@@ -1980,12 +2094,13 @@
           raf(() => {
             const rect = card.getBoundingClientRect();
             const vh = typeof window !== "undefined" ? window.innerHeight : 800;
-            if (rect.top < 8 || rect.top > vh * 0.65) {
+            if (rect.top < 8 || rect.top > vh * 0.45) {
               card.scrollIntoView({ behavior: "smooth", block: "start" });
             }
           });
         }
       }
+      lastRenderedCalViewMode = calViewMode;
     }
 
     function renderFlights(el) {
